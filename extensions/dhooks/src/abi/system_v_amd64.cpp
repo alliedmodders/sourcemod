@@ -448,7 +448,9 @@ void JIT_CallOriginal(sp::CallingConvention, AsmJit& jit, ReturnVariable& ret, s
 
 	// Free up the stack
 	jit.add(rsp, stack_size);
-	jit.sub(rsp, 0x10); // Make some space for local save data
+
+	size_t local_data_size = (ret.dhook_size + 15) & ~15;
+	jit.sub(rsp, local_data_size); // Make some space for local save data
 
 	// Stack is currently aligned
 	// Store the return value in a local variable
@@ -503,7 +505,7 @@ void JIT_CallOriginal(sp::CallingConvention, AsmJit& jit, ReturnVariable& ret, s
 	jit.call(rax);
 
 	// Free local save data + RAX
-	jit.add(rsp, 0x10 + 0x8);
+	jit.add(rsp, local_data_size + 0x8);
 
 	jit.retn();
 }
