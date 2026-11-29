@@ -52,6 +52,7 @@ const char* TypeToString(TypeClass type) {
 // Chapter 3.2.3 Parameter Passing
 std::optional<TypeClass> Classify_ParamType(sp::HookParamType type) {
 	switch (type) {
+	case sp::HookParamType_String:
 	case sp::HookParamType_StringPtr:
 	case sp::HookParamType_CharPtr:
 	case sp::HookParamType_VectorPtr:
