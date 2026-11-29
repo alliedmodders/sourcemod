@@ -25,6 +25,8 @@ class ExtensionBridge : public SDKExtension, public SourceMod::IPluginsListener 
 
 		dhooks::globals::gameconfs->AddUserConfigHook("Functions", &dhooks::globals::dhooks_config);
 		plsys->AddPluginsListener(this);
+
+		g_pShareSys->RegisterLibrary(myself, "dhooks")
 		return true;
 	}
 
