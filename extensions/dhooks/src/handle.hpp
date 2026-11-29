@@ -67,6 +67,9 @@ public:
 	void AddParam(const Variable& var) { if (!_immutable) { _dhook_params.push_back(var); } }
 	cell_t GetHandle() const { return _handle; }
 
+	virtual bool IsVirtual() const { return false; }
+	virtual bool IsDetour() const { return false; }
+
 	const sp::CallingConvention GetCallConv() const { return _dhook_call_conv; }
 	const std::vector<Variable>& GetParameters() const { return _dhook_params; }
 	const ReturnVariable& GetReturn() const { return _dhook_return; }
@@ -117,6 +120,8 @@ public:
 		return _owner;
 	}
 
+	bool IsVirtual() const override { return true; }
+
 	enum class HookCleanUp {
 		None,
 		CBaseEntity,
@@ -151,6 +156,8 @@ public:
 	void* GetAddress() const {
 		return _address;
 	}
+
+	bool IsDetour() const override { return true; }
 
 	bool Enable(SourcePawn::IPluginFunction*, sp::HookMode);
 	bool Disable(SourcePawn::IPluginFunction*, sp::HookMode);
