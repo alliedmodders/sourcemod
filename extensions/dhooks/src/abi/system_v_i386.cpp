@@ -441,7 +441,7 @@ void JIT_CallOriginal(sp::CallingConvention conv, AsmJit& jit, ReturnVariable& r
 	// Stack is back to being aligned
 
 	// Make some space for local save data, and make it 16 bytes for simplicity
-	static constexpr size_t local_data_size = 0x10;
+	size_t local_data_size = (ret.dhook_size + 15) & ~15;
 	jit.sub(esp, local_data_size);
 
 	std::uintptr_t init_op = 0;
