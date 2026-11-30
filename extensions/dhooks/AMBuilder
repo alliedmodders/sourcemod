@@ -20,9 +20,6 @@ sources = [
 ]
 
 for cxx in builder.targets:
-  if cxx.target.platform == 'windows' and cxx.target.arch != 'x86_64':
-    continue
-
   binary = SM.ExtLibrary(builder, cxx, 'dhooks.ext')
   binary.compiler.includes += [os.path.join(builder.sourcePath, 'extensions', 'dhooks', 'src')]
   binary.sources += sources
@@ -35,6 +32,8 @@ for cxx in builder.targets:
   else:
     if cxx.target.arch == 'x86_64':
       binary.sources += ['src/abi/windows_amd64.cpp']
+    else:
+      binary.sources += ['src/abi/windows_i386.cpp']
 
   if binary.compiler.target.arch == "x86":
     binary.compiler.defines += ['DHOOKS_X86']

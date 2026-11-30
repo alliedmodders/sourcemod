@@ -551,11 +551,11 @@ void JIT_CallOriginal(sp::CallingConvention conv, AsmJit& jit, ReturnVariable& r
 		jit.mov(r9, 0x0);        // init_op
 		jit.mov(rsp(0x20), 0x0); // deinit_op
 	} else {
-		jit.lea(rdx, rsp(0x30));     // ptr_to_return
-		jit.mov(r8, ret.dhook_size); // return_size
-		jit.mov(r9, init_op);        // init_op
+		jit.lea(rdx, rsp(0x30));                // ptr_to_return
+		jit.mov(r8, (ret.dhook_size + 7) & ~7); // return_size
+		jit.mov(r9, init_op);                   // init_op
 		jit.mov(rax, deinit_op);
-		jit.mov(rsp(0x20), rax);     // deinit_op
+		jit.mov(rsp(0x20), rax);                // deinit_op
 	}
 	jit.mov(rax, 1);
 	jit.mov(rsp(0x28), rax); // original

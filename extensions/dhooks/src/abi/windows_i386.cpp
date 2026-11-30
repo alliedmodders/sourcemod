@@ -11,14 +11,15 @@
 // Microsoft x86: cdecl is caller-cleaned; stdcall, thiscall and fastcall are
 // callee-cleaned. Scalar floating-point results are returned in ST(0).
 
+// windows.h defines VOID, get rid of it
+#undef VOID
+
 namespace dhooks::abi {
 
 using namespace KHook::Asm;
 
-namespace {
-
 enum class TypeClass {
-	VOID_RETURN,
+	VOID,
 	INTEGER,
 	FLOAT,
 	MEMORY
@@ -42,7 +43,7 @@ std::optional<TypeClass> Classify_ReturnType(const ReturnVariable& info) {
 		// Neither is a C++03 POD, so MSVC returns both through a hidden pointer.
 		return TypeClass::MEMORY;
 	case sp::ReturnType_Void:
-		return TypeClass::VOID_RETURN;
+		return TypeClass::VOID;
 	default:
 		return {};
 	}
@@ -67,28 +68,6 @@ std::optional<TypeClass> Classify_ParamType(sp::HookParamType type) {
 	default:
 		return {};
 	}
-}
-
-size_t CalleeStackSize(sp::CallingConvention conv, size_t stack_size) {
-	// Unlike System V i386, a Microsoft cdecl callee does not pop its hidden
-	// return pointer. It belongs to the caller-cleaned argument area as well.
-	return conv == sp::CallConv_CDECL ? 0 : stack_size;
-}
-
-// The emitter has MOVSD, but no MOVUPS overload. Keep the complete XMM snapshot
-// in FloatRegister's 16-byte slots, including for custom object arguments.
-void JIT_StoreFloatRegister(AsmJit& jit, x86_RegRm destination, AsmFloatReg reg) {
-	jit.write_ubyte(0x0f);
-	jit.write_ubyte(0x11); // MOVUPS m128, xmm
-	destination.write_modrm(&jit, (AsmFloatRegCode)reg);
-}
-
-void JIT_LoadFloatRegister(AsmJit& jit, AsmFloatReg reg, x86_RegRm source) {
-	jit.write_ubyte(0x0f);
-	jit.write_ubyte(0x10); // MOVUPS xmm, m128
-	source.write_modrm(&jit, (AsmFloatRegCode)reg);
-}
-
 }
 
 bool Proccess(sp::CallingConvention conv, std::vector<Variable>& params, ReturnVariable& ret, size_t& stack_size) {
@@ -190,7 +169,7 @@ bool Proccess(sp::CallingConvention conv, std::vector<Variable>& params, ReturnV
 	}
 
 	stack_size = stack_offset - sizeof(void*);
-	if (CalleeStackSize(conv, stack_size) > UINT16_MAX) {
+	if (conv != sp::CallConv_CDECL && stack_size > UINT16_MAX) {
 		globals::sourcemod->LogError(globals::myself, "stack size is too big, dhooks can't support it!");
 		return false;
 	}
@@ -220,9 +199,11 @@ void JIT_CallMemberFunction(AsmJit& jit, bool save_general_register[MAX_GENERAL_
 		}
 	}
 	for (size_t i = 0; i < MAX_FLOAT_REGISTERS; i++) {
-		if (save_float_register[i]) {
-			JIT_StoreFloatRegister(jit, esp(MAX_GENERAL_REGISTERS * sizeof(GeneralRegister) + i * sizeof(FloatRegister)), AsmFloatReg((AsmFloatRegCode)i));
+		auto reg = AsmFloatReg((AsmFloatRegCode)i);
+		if (!save_float_register[i]) {
+			continue;
 		}
+		jit.movsd(esp((MAX_GENERAL_REGISTERS * sizeof(GeneralRegister)) + i * sizeof(FloatRegister)), reg);
 	}
 
 	// Windows x86 guarantees word alignment, not System V's entry alignment.
@@ -234,7 +215,7 @@ void JIT_CallMemberFunction(AsmJit& jit, bool save_general_register[MAX_GENERAL_
 	jit.mov(esp(sizeof(void*)), post);
 	jit.mov(ecx, reinterpret_cast<std::uintptr_t>(this_ptr));
 	jit.mov(eax, reinterpret_cast<std::uintptr_t>(mfp));
-	jit.call(eax); // PrePostHookLoop is a native __thiscall member, popping 8 bytes.
+	jit.call(eax);
 
 	jit.mov(esp, ebp);
 	jit.add(esp, stack_size);
@@ -263,17 +244,10 @@ void JIT_MakeReturn(sp::CallingConvention conv, size_t stack_size, AsmJit& jit, 
 	jit.call(eax);
 
 	switch (cls) {
-	case TypeClass::VOID_RETURN:
+	case TypeClass::VOID:
 		break;
 	case TypeClass::INTEGER:
-		if (ret.dhook_type == sp::ReturnType_Bool) {
-			// MOVZX EAX, byte ptr [EAX].
-			jit.write_ubyte(0x0f);
-			jit.write_ubyte(0xb6);
-			jit.write_ubyte(0x00);
-		} else {
-			jit.mov(eax, eax());
-		}
+		jit.mov(eax, eax());
 		jit.mov(esp(16), eax);
 		break;
 	case TypeClass::FLOAT:
@@ -282,10 +256,18 @@ void JIT_MakeReturn(sp::CallingConvention conv, size_t stack_size, AsmJit& jit, 
 		jit.mov(esp(16), eax);
 		break;
 	case TypeClass::MEMORY:
+		// Presently we only support vector and string_t, custom object will have to wait
+		if (ret.dhook_type != sp::ReturnType_String && ret.dhook_type != sp::ReturnType_Vector) {
+			std::abort();
+		}
 		jit.mov(ecx, esp(16));
-		{
-			const size_t size = ret.dhook_type == sp::ReturnType_String ? sizeof(sdk::string_t) : sizeof(sdk::Vector);
-			for (size_t i = 0; i < size; i += sizeof(void*)) {
+		if (ret.dhook_type == sp::ReturnType_Vector) {
+			for (size_t i = 0; i < sizeof(sdk::Vector); i += sizeof(int)) {
+				jit.mov(edx, eax(i));
+				jit.mov(ecx(i), edx);
+			}
+		} else if (ret.dhook_type == sp::ReturnType_String) {
+			for (size_t i = 0; i < sizeof(sdk::string_t); i += sizeof(int)) {
 				jit.mov(edx, eax(i));
 				jit.mov(ecx(i), edx);
 			}
@@ -297,16 +279,15 @@ void JIT_MakeReturn(sp::CallingConvention conv, size_t stack_size, AsmJit& jit, 
 	jit.call(eax);
 	if (cls == TypeClass::FLOAT) {
 		jit.fld(esp(16), x87Size::Float32);
-	} else if (cls != TypeClass::VOID_RETURN) {
+	} else if (cls != TypeClass::VOID) {
 		jit.mov(eax, esp(16)); // Memory returns also return their buffer in EAX.
 	}
 
 	jit.mov(ecx, ebp(sizeof(void*)));
 	jit.mov(esp, ebp);
 	jit.pop(ebp);
-	const size_t callee_stack_size = CalleeStackSize(conv, stack_size);
-	if (callee_stack_size != 0) {
-		jit.add(esp, callee_stack_size);
+	if (stack_size != 0 && conv != sp::CallConv_CDECL) {
+		jit.add(esp, stack_size);
 	}
 	// Relocate the return address past any callee-cleaned arguments.
 	jit.mov(esp(), ecx);
@@ -320,7 +301,7 @@ void JIT_CallOriginal(sp::CallingConvention conv, AsmJit& jit, ReturnVariable& r
 	jit.push(ecx);
 	jit.sub(esp, stack_size);
 	for (size_t i = 0; i < stack_size; i += sizeof(void*)) {
-		jit.mov(ecx, esp(stack_size + sizeof(void*) * 2 + i));
+		jit.mov(ecx, esp(stack_size + sizeof(void*) + sizeof(void*) + i));
 		jit.mov(esp(i), ecx);
 	}
 
@@ -336,8 +317,7 @@ void JIT_CallOriginal(sp::CallingConvention conv, AsmJit& jit, ReturnVariable& r
 	jit.retn();
 	jit.rewrite<std::int32_t>(add - sizeof(std::int32_t), jit.get_outputpos());
 
-	// Callee-cleaned conventions have already removed the copied arguments.
-	// Microsoft cdecl leaves the entire copy, including an sret pointer, to us.
+	// Clean stack if it belongs to us
 	if (conv == sp::CallConv_CDECL && stack_size != 0) {
 		jit.add(esp, stack_size);
 	}
@@ -345,63 +325,73 @@ void JIT_CallOriginal(sp::CallingConvention conv, AsmJit& jit, ReturnVariable& r
 	jit.push(ebp);
 	jit.mov(ebp, esp);
 	jit.l_and(esp, -16);
-	constexpr size_t local_data_size = 48;
-	jit.sub(esp, local_data_size);
+
+	// Make some space for local save data, and make it 16 bytes for simplicity
+	size_t local_data_size = (ret.dhook_size + 15) & ~15;
+	// Six 4-byte arguments plus this padding keep ESP aligned before the call.
+	jit.sub(esp, local_data_size + 8);
 
 	std::uintptr_t init_op = 0;
 	std::uintptr_t deinit_op = 0;
-	size_t return_size = 0;
 	switch (cls) {
-	case TypeClass::VOID_RETURN:
-		jit.mov(eax, 0);
+	case TypeClass::VOID:
 		break;
 	case TypeClass::INTEGER:
-		jit.mov(esp(32), eax);
-		return_size = ret.dhook_type == sp::ReturnType_Bool ? sizeof(bool) : sizeof(void*);
-		if (ret.dhook_type == sp::ReturnType_Bool) {
-			init_op = reinterpret_cast<std::uintptr_t>(KHook::init_operator<bool>);
-			deinit_op = reinterpret_cast<std::uintptr_t>(KHook::deinit_operator<bool>);
-		} else {
-			init_op = reinterpret_cast<std::uintptr_t>(KHook::init_operator<std::uintptr_t>);
-			deinit_op = reinterpret_cast<std::uintptr_t>(KHook::deinit_operator<std::uintptr_t>);
-		}
-		jit.lea(eax, esp(32));
+		jit.mov(esp(), eax);
+
+		init_op = reinterpret_cast<std::uintptr_t>(KHook::init_operator<std::uintptr_t>);
+		deinit_op = reinterpret_cast<std::uintptr_t>(KHook::deinit_operator<std::uintptr_t>);
 		break;
 	case TypeClass::FLOAT:
-		jit.fstp(esp(32), x87Size::Float32);
-		return_size = sizeof(float);
+		jit.fstp(esp(), x87Size::Float32);
+
 		init_op = reinterpret_cast<std::uintptr_t>(KHook::init_operator<float>);
 		deinit_op = reinterpret_cast<std::uintptr_t>(KHook::deinit_operator<float>);
-		jit.lea(eax, esp(32));
 		break;
 	case TypeClass::MEMORY:
 		// The original returns its caller-owned buffer in EAX under every conv.
+		jit.mov(esp(), eax);
+
 		if (ret.dhook_type == sp::ReturnType_String) {
-			return_size = sizeof(sdk::string_t);
 			init_op = reinterpret_cast<std::uintptr_t>(KHook::init_operator<sdk::string_t>);
 			deinit_op = reinterpret_cast<std::uintptr_t>(KHook::deinit_operator<sdk::string_t>);
-		} else {
-			return_size = sizeof(sdk::Vector);
+		} else if (ret.dhook_type == sp::ReturnType_Vector) {
 			init_op = reinterpret_cast<std::uintptr_t>(KHook::init_operator<sdk::Vector>);
 			deinit_op = reinterpret_cast<std::uintptr_t>(KHook::deinit_operator<sdk::Vector>);
+		} else {
+			std::abort();
 		}
 		break;
 	}
 
-	// SaveReturnValue(action, ptr_to_return, return_size, init_op, delete_op, original)
-	jit.mov(esp(), (int)KHook::Action::Ignore);
-	jit.mov(esp(4), eax);
-	jit.mov(esp(8), return_size);
-	jit.mov(esp(12), init_op);
-	jit.mov(esp(16), deinit_op);
-	jit.mov(esp(20), true);
+	// KHook::SaveReturnValue(KHook::Action action, void* ptr_to_return, std::size_t return_size, void* init_op, void* delete_op, bool original)
+	jit.push(true); // original
+
+	if (cls == TypeClass::VOID) {
+		jit.push(0x0); // deinit_op
+		jit.push(0x0); // init_op
+		jit.push(0x0); // return_size
+		jit.push(0x0); // ptr_to_return
+	} else {
+		jit.push(deinit_op);      			 // deinit_op
+		jit.push(init_op);        			 // init_op
+		jit.push((ret.dhook_size + 3) & ~3); // return_size
+		if (cls == TypeClass::MEMORY) {
+			jit.push(esp(sizeof(void*) * 4));
+		} else {
+			jit.lea(eax, esp(sizeof(void*) * 4));
+			jit.push(eax);        // ptr_to_return
+		}
+	}
+
+	jit.push((std::uint8_t)KHook::Action::Ignore); // action
+
 	jit.mov(eax, reinterpret_cast<std::uintptr_t>(KHook::SaveReturnValue));
 	jit.call(eax);
 
 	jit.mov(esp, ebp);
 	jit.pop(ebp);
-	jit.add(esp, sizeof(void*)); // Saved ECX.
-	// KHook restores its own ESP before continuing the hook loop.
+	jit.add(esp, sizeof(void*));
 	jit.retn();
 }
 
@@ -443,9 +433,11 @@ void JIT_Recall(sp::CallingConvention, AsmJit& jit, bool save_general_register[M
 	jit.push(ebp(sizeof(void*) * 2)); // recall_func
 
 	for (size_t i = 0; i < MAX_FLOAT_REGISTERS; i++) {
-		if (save_float_register[i]) {
-			JIT_LoadFloatRegister(jit, AsmFloatReg((AsmFloatRegCode)i), esi(MAX_GENERAL_REGISTERS * sizeof(GeneralRegister) + i * sizeof(FloatRegister)));
+		auto reg = AsmFloatReg((AsmFloatRegCode)i);
+		if (!save_float_register[i]) {
+			continue;
 		}
+		jit.movsd(reg, esi((MAX_GENERAL_REGISTERS * sizeof(GeneralRegister)) + i * sizeof(FloatRegister)));
 	}
 	for (size_t i = 0; i < MAX_GENERAL_REGISTERS; i++) {
 		auto reg = AsmReg((AsmRegCode)i);
