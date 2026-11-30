@@ -496,9 +496,9 @@ void JIT_CallOriginal(sp::CallingConvention conv, AsmJit& jit, ReturnVariable& r
 		jit.push(0x0); // return_size
 		jit.push(0x0); // ptr_to_return
 	} else {
-		jit.push(deinit_op);      // deinit_op
-		jit.push(init_op);        // init_op
-		jit.push(ret.dhook_size); // return_size
+		jit.push(deinit_op);                 // deinit_op
+		jit.push(init_op);                   // init_op
+		jit.push((ret.dhook_size + 3) & ~3); // return_size
 		if (cls == TypeClass::MEMORY) {
 			jit.push(esp(sizeof(void*) * 4));
 		} else {
