@@ -46,6 +46,7 @@
 #include "IDBDriver.h"
 #include "provider.h"
 #include "sm_convar.h"
+#include "logic/SymbolsWarden.h"
 #include <amtl/os/am-shared-library.h>
 #include <amtl/os/am-path.h>
 #include <memory>
@@ -68,6 +69,7 @@ IForwardManager *forwardsys = nullptr;
 IAdminSystem *adminsys = nullptr;
 ILogger *logger = nullptr;
 IRootConsole *rootmenu = nullptr;
+ISymbolsWarden *g_SymWarden = nullptr;
 
 class VEngineServer_Logic : public IVEngineServerBridge
 {
@@ -797,6 +799,7 @@ void CoreProviderImpl::InitializeBridge()
 	adminsys = logicore.adminsys;
 	logger = logicore.logger;
 	rootmenu = logicore.rootmenu;
+	g_SymWarden = logicore.symwarden;
 }
 
 bool CoreProviderImpl::LoadBridge(char *error, size_t maxlength)

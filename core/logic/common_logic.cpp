@@ -57,6 +57,7 @@
 #include "RootConsoleMenu.h"
 #include "CellArray.h"
 #include "smn_entitylump.h"
+#include "SymbolsWarden.h"
 #include "sourcepawn/vm/environment.h"
 #include <bridge/include/BridgeAPI.h>
 #include <bridge/include/IProviderCallbacks.h>
@@ -240,6 +241,7 @@ static sm_logic_t logic =
 	&g_Logger,
 	&g_RootMenu,
 	&sProviderCallbackListener,
+	g_SymWarden,
 	-1.0f
 };
 

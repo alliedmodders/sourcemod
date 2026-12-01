@@ -38,6 +38,7 @@
 #include <ISourceMod.h>
 #include "common_logic.h"
 #include "PluginSys.h"
+#include "SymbolsWarden.h"
 #include <am-utility.h>
 #include <am-string.h>
 #include <bridge/include/CoreProvider.h>
@@ -163,6 +164,24 @@ bool CLocalExtension::Load(char *error, size_t maxlength)
 	if (g_Extensions.IsBuiltinExtension(m_File.c_str()))
 	{
 		ke::SafeSprintf(error, maxlength, "This extension is now builtin and %s is no longer needed", m_File.c_str());
+		return false;
+	}
+
+	auto result = g_SymWarden->IsModulePolluting(m_Path);
+	if (result.first)
+	{
+		const auto& sym = result.second;
+		if (!sym.empty())
+		{
+			ke::SafeSprintf(error, maxlength,
+			"Refusing to load extension. It would have polluted the symbols table with \"%s\".",
+			sym.c_str());
+		}
+		else
+		{
+			ke::SafeSprintf(error, maxlength,
+			"Refusing to load extension. Could not parse its symbols table.");
+		}
 		return false;
 	}
 

@@ -42,6 +42,7 @@
 #include "frame_hooks.h"
 #include "logic_bridge.h"
 #include "provider.h"
+#include "logic/SymbolsWarden.h"
 #include <amtl/os/am-shared-library.h>
 #include <amtl/os/am-path.h>
 #include <bridge/include/IExtensionBridge.h>
@@ -190,6 +191,11 @@ bool SourceModBase::InitializeSourceMod(char *error, size_t maxlength, bool late
 	}
 
 	sCoreProviderImpl.InitializeBridge();
+
+	if (!g_SymWarden->Initialize(error, maxlength))
+	{
+		return false;
+	}
 
 	/* There will always be a path by this point, since it was force-set above. */
 	m_GotBasePath = true;
