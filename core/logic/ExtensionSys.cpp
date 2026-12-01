@@ -43,6 +43,7 @@
 #include <am-string.h>
 #include <bridge/include/CoreProvider.h>
 #include <bridge/include/ILogger.h>
+#include <filesystem>
 
 CExtensionManager g_Extensions;
 IdentityType_t g_ExtType;
@@ -161,6 +162,13 @@ bool CRemoteExtension::Load(char *error, size_t maxlength)
 
 bool CLocalExtension::Load(char *error, size_t maxlength)
 {
+	if (!std::filesystem::exists(m_Path)) {
+		ke::SafeSprintf(error, maxlength,
+			"Refusing to load extension.\nFile \"%s\" does not exist.",
+			m_Path.c_str());
+		return false;
+	}
+
 	auto result = g_SymWarden->IsModulePolluting(m_Path);
 	if (result.first)
 	{
@@ -168,7 +176,7 @@ bool CLocalExtension::Load(char *error, size_t maxlength)
 		if (!sym.empty())
 		{
 			ke::SafeSprintf(error, maxlength,
-			"Refusing to load extension. It would have polluted the symbols table with \"%s\".",
+			"Refusing to load extension. It would have polluted the symbols table with \"%s\".\nRecompile without exporting libstdc++ symbols.",
 			sym.c_str());
 		}
 		else
