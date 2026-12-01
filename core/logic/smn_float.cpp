@@ -191,7 +191,7 @@ static cell_t sm_RoundToNearest(IPluginContext *pCtx, const cell_t *params)
 {
 	float val = sp_ctof(params[1]);
 
-	return (int)val;
+	return static_cast<int>(lrintf(val));
 }
 
 static cell_t sm_RoundToFloor(IPluginContext *pCtx, const cell_t *params)
