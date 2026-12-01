@@ -38,6 +38,7 @@
 #include <ISourceMod.h>
 #include "common_logic.h"
 #include "PluginSys.h"
+#include "SymbolsWarden.h"
 #include <am-utility.h>
 #include <am-string.h>
 #include <bridge/include/CoreProvider.h>
@@ -160,6 +161,24 @@ bool CRemoteExtension::Load(char *error, size_t maxlength)
 
 bool CLocalExtension::Load(char *error, size_t maxlength)
 {
+	auto result = g_SymWarden->IsModulePolluting(m_Path);
+	if (result.first)
+	{
+		const auto& sym = result.second;
+		if (!sym.empty())
+		{
+			ke::SafeSprintf(error, maxlength,
+			"Refusing to load extension. It would have polluted the symbols table with \"%s\".",
+			sym.c_str());
+		}
+		else
+		{
+			ke::SafeSprintf(error, maxlength,
+			"Refusing to load extension. Could not parse its symbols table.");
+		}
+		return false;
+	}
+
 	m_pLib = libsys->OpenLibrary(m_Path.c_str(), error, maxlength);
 
 	if (m_pLib == NULL)
