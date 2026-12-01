@@ -56,7 +56,7 @@ static void decodeQuantum(unsigned char *dest, const char *src)
 {
   unsigned int x = 0;
   int i;
-  char *found;
+  const char *found;
 
   for(i = 0; i < 4; i++) {
     if((found = strchr(table64, src[i])) != NULL)

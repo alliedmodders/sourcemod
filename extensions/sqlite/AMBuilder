@@ -11,6 +11,14 @@ for cxx in builder.targets:
   elif binary.compiler.family == 'msvc':
     binary.compiler.cxxflags += ['/GR-']
 
+  # The amalgamation stores a const pointer before mutating the buffer
+  # (sqlite3.c shadow table lookup), which newer compilers reject under
+  # -Werror. Gate instead of patching vendored code.
+  if binary.compiler.family == 'clang' and binary.compiler.version >= 'clang-21.0':
+    binary.compiler.cflags += ['-Wno-error=incompatible-pointer-types-discards-qualifiers']
+  elif binary.compiler.family == 'gcc' and binary.compiler.version >= 'gcc-15.0':
+    binary.compiler.cflags += ['-Wno-error=discarded-qualifiers']
+
   binary.compiler.defines += [
     'SQLITE_OMIT_LOAD_EXTENSION',
     'SQLITE_THREADSAFE',
