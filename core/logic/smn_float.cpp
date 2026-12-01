@@ -30,6 +30,7 @@
  */
 
 #include <cmath>
+#include <fenv.h>
 #include <string.h>
 #include <stdlib.h>
 #include "common_logic.h"
@@ -191,9 +192,12 @@ static cell_t sm_RoundToNearest(IPluginContext *pCtx, const cell_t *params)
 {
 	float val = sp_ctof(params[1]);
 
-	// Round half to even (IEEE default), matching the inlined
-	// OP_RND_TO_NEAREST that legacy SourcePawn plugins have always used.
-	return (cell_t)rintf(val);
+	int oldmethod = fegetround();
+	fesetround(FE_TONEAREST);
+	cell_t result = (cell_t)lrintf(val);
+	fesetround(oldmethod);
+
+	return result;
 }
 
 static cell_t sm_RoundToFloor(IPluginContext *pCtx, const cell_t *params)
