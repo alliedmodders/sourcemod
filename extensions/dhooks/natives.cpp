@@ -210,7 +210,8 @@ cell_t Native_DHookCreateFromConf(IPluginContext *pContext, const cell_t *params
 	char *function;
 	pContext->LocalToString(params[2], &function);
 
-	SignatureWrapper *sig = g_pSignatures->GetFunctionSignature(function);
+	// Resolve the gameconf instance to the scope that parsed its contents.
+	SignatureWrapper *sig = g_pSignatures->GetFunctionSignature(conf->GetFile(), function);
 	if (!sig)
 	{
 		return pContext->ThrowNativeError("Function signature \"%s\" was not found.", function);

@@ -51,13 +51,37 @@ SignatureWrapper *g_CurrentSignature;
 std::string g_CurrentFunctionName;
 ArgumentInfo g_CurrentArgumentInfo;
 
-SignatureWrapper *SignatureGameConfig::GetFunctionSignature(const char *function)
+SignatureWrapper *SignatureGameConfig::GetFunctionSignature(const char *file, const char *function)
 {
-	auto sig = signatures_.find(function);
+	auto configs = signatures_.find(file);
+	if (configs == signatures_.end())
+		return nullptr;
+
+	auto sig = configs->second.find(function);
 	if (!sig.found())
 		return nullptr;
 
 	return sig->value;
+}
+
+SignatureGameConfig::SignatureMap &SignatureGameConfig::CurrentSignatures()
+{
+	// Only reached from section callbacks, which are always preceded by
+	// ReadGameConf_StartFile().
+	assert(!file_stack_.empty());
+	return signatures_[file_stack_.back()];
+}
+
+void SignatureGameConfig::ClearSignatures(const std::string &file)
+{
+	auto configs = signatures_.find(file);
+	if (configs == signatures_.end())
+		return;
+
+	for (auto iter = configs->second.iter(); !iter.empty(); iter.next())
+		delete iter->value;
+
+	configs->second.clear();
 }
 
 /**
@@ -127,7 +151,8 @@ SMCResult SignatureGameConfig::ReadSMC_NewSection(const SMCStates *states, const
 	{
 	case PState_Root:
 	{
-		auto sig = signatures_.find(name);
+		auto &sigs = CurrentSignatures();
+		auto sig = sigs.find(name);
 		if (sig.found())
 			g_CurrentSignature = sig->value;
 		else
@@ -396,7 +421,7 @@ SMCResult SignatureGameConfig::ReadSMC_LeavingSection(const SMCStates *states)
 		}
 
 		// Save this function signature in our cache.
-		signatures_.insert(g_CurrentFunctionName.c_str(), g_CurrentSignature);
+		CurrentSignatures().replace(g_CurrentFunctionName.c_str(), g_CurrentSignature);
 		g_CurrentFunctionName = "";
 		g_CurrentSignature = nullptr;
 		break;
@@ -459,6 +484,21 @@ void SignatureGameConfig::ReadSMC_ParseStart()
 	g_CurrentSignature = nullptr;
 	g_CurrentFunctionName = "";
 	g_CurrentArgumentInfo.name = "";
+}
+
+void SignatureGameConfig::ReadGameConf_StartFile(IGameConfig *config, const char *file)
+{
+	// Function definitions in a config that isn't being parsed right now are
+	// still valid - the config is being reparsed from scratch, so drop what we
+	// read from it last time along with the wrappers themselves.
+	file_stack_.emplace_back(file);
+	ClearSignatures(file_stack_.back());
+}
+
+void SignatureGameConfig::ReadGameConf_EndFile(IGameConfig *config, const char *file, bool success)
+{
+	if (!file_stack_.empty())
+		file_stack_.pop_back();
 }
 
 ReturnType SignatureGameConfig::GetReturnTypeFromString(const char *str)
