@@ -169,21 +169,10 @@ bool CLocalExtension::Load(char *error, size_t maxlength)
 		return false;
 	}
 
-	auto result = g_SymWarden->IsModulePolluting(m_Path);
-	if (result.first)
+	char module_error[256] = {};
+	if (g_SymWarden->IsModulePolluting(m_Path, module_error, sizeof(module_error)))
 	{
-		const auto& sym = result.second;
-		if (!sym.empty())
-		{
-			ke::SafeSprintf(error, maxlength,
-			"Refusing to load extension. It would have polluted the symbols table with \"%s\".\nRecompile without exporting libstdc++ symbols.",
-			sym.c_str());
-		}
-		else
-		{
-			ke::SafeSprintf(error, maxlength,
-			"Refusing to load extension. Could not parse its symbols table.");
-		}
+		ke::SafeSprintf(error, maxlength, "Refusing to load extension. (%s)", module_error);
 		return false;
 	}
 

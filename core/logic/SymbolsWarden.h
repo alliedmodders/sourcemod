@@ -39,7 +39,7 @@ namespace SourceMod {
 class ISymbolsWarden {
 public:
     virtual bool Initialize(char* error, size_t maxlength) = 0;
-    virtual std::pair<bool, std::string> IsModulePolluting(const std::string& filepath) = 0;
+    virtual bool IsModulePolluting(const std::string& filepath, char* error, size_t maxlength) const = 0;
 };
 
 }
@@ -47,7 +47,7 @@ public:
 class SymbolsWarden : public SourceMod::ISymbolsWarden {
 public:
     bool Initialize(char* error, size_t maxlength) override;
-    std::pair<bool, std::string> IsModulePolluting(const std::string& filepath) override;
+    bool IsModulePolluting(const std::string& filepath, char* error, size_t maxlength) const override;
 };
 
 extern SourceMod::ISymbolsWarden* g_SymWarden;

@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <unordered_set>
 #if defined( KE_LINUX )
+#include <dlfcn.h>
 #include <unistd.h>
 #include <sys/wait.h>
 #include <sys/stat.h>
@@ -124,7 +125,14 @@ std::string resolve_library(const std::string& name) {
     return output.substr(begin, end - begin);
 }
 
-bool parse_dynsym(const std::string& filepath, std::unordered_set<std::string>& protected_symbols, bool include_weak) {
+bool parse_dynsym(const std::string& filepath,
+    std::unordered_set<std::string>& protected_symbols,
+    bool include_weak,
+    std::string& gnu_unique_sym,
+    bool& no_delete) {
+    no_delete = false;
+    gnu_unique_sym = "";
+
     int fd = open(filepath.c_str(), O_RDONLY);
     if (fd < 0) {
         return false;
@@ -146,6 +154,8 @@ bool parse_dynsym(const std::string& filepath, std::unordered_set<std::string>& 
     using Elf_Shdr = Elf64_Shdr;
     using Elf_Ehdr = Elf64_Ehdr;
     using Elf_Sym = Elf64_Sym;
+    using Elf_Phdr = Elf64_Phdr;
+    using Elf_Dyn = Elf64_Dyn;
 #define ELF_ST_TYPE ELF64_ST_TYPE
 #define ELF_ST_BIND ELF64_ST_BIND
 #define ELF_ST_VISIBILITY ELF64_ST_VISIBILITY
@@ -153,6 +163,8 @@ bool parse_dynsym(const std::string& filepath, std::unordered_set<std::string>& 
     using Elf_Shdr = Elf32_Shdr;
     using Elf_Ehdr = Elf32_Ehdr;
     using Elf_Sym = Elf32_Sym;
+    using Elf_Phdr = Elf32_Phdr;
+    using Elf_Dyn = Elf32_Dyn;
 #define ELF_ST_TYPE ELF32_ST_TYPE
 #define ELF_ST_BIND ELF32_ST_BIND
 #define ELF_ST_VISIBILITY ELF32_ST_VISIBILITY
@@ -201,11 +213,32 @@ bool parse_dynsym(const std::string& filepath, std::unordered_set<std::string>& 
             // We only want public global (and maybe weak) symbols
             unsigned char bind = ELF_ST_BIND(sym.st_info);
             unsigned char visi = ELF_ST_VISIBILITY(sym.st_other);
+            const char* sym_name = str + sym.st_name;
 
             if ((visi == STV_PROTECTED || visi == STV_DEFAULT)
             && ((include_weak && bind == STB_WEAK) || bind == STB_GLOBAL)) {
-                const char* sym_name = str + sym.st_name;
                 protected_symbols.emplace(sym_name);
+            }
+
+            if (bind == STB_GNU_UNIQUE
+                && gnu_unique_sym.empty()
+                && dlsym(RTLD_DEFAULT, sym_name) == nullptr) {
+                gnu_unique_sym = sym_name;
+            }
+        }
+    }
+
+    // Look for NODELETE flag
+    auto phdrs = reinterpret_cast<const Elf_Phdr*>(base + ehdr->e_phoff);
+    for (int i = 0; i < ehdr->e_phnum && !no_delete; i++) {
+        if (phdrs[i].p_type == PT_DYNAMIC) {
+            auto dyn = (Elf_Dyn *)(base + phdrs[i].p_offset);
+            for (; dyn->d_tag != DT_NULL && !no_delete; dyn++) {
+                if (dyn->d_tag == DT_FLAGS_1) {
+                    if (dyn->d_un.d_val & DF_1_NODELETE) {
+                        no_delete = true;
+                    }
+                }
             }
         }
     }
@@ -226,7 +259,9 @@ bool initialize_linux(char* error, size_t maxlength) {
 
     // Now that we have located libstdc++, parse its .dynsym section
     // and store all the symbols we want to protect
-    if (!parse_dynsym(libstdcpp, g_protected_libstdcpp, true)) {
+    std::string gnu_unique;
+    bool no_delete = false;
+    if (!parse_dynsym(libstdcpp, g_protected_libstdcpp, true, gnu_unique, no_delete)) {
         ke::SafeStrcpy(error, maxlength, "could not parse libstdc++.so.6 for symbols protection");
         return false;
     }
@@ -247,13 +282,19 @@ bool SymbolsWarden::Initialize(char* error, size_t maxlength) {
 #endif
 }
 
-std::pair<bool, std::string> SymbolsWarden::IsModulePolluting(const std::string& filepath) {
+bool SymbolsWarden::IsModulePolluting(const std::string& filepath, char* error, size_t maxlength) const  {
 #if defined( KE_LINUX )
     std::unordered_set<std::string> dynsym;
     // Load the .dynsym of this module
-    if (!parse_dynsym(filepath, dynsym, false)) {
+    // Look for STB_GNU_UNIQUE symbols
+    // Look for NODELETE flag
+    std::string gnu_unique;
+    bool no_delete = false;
+
+    if (!parse_dynsym(filepath, dynsym, false, gnu_unique, no_delete)) {
         // If we can't parse somehow, assume the worst
-        return { true, {} };
+        ke::SafeStrcpy(error, maxlength, "could not parse module symbols");
+        return true;
     }
 
     // Now check for collisions with libstdc++
@@ -262,9 +303,20 @@ std::pair<bool, std::string> SymbolsWarden::IsModulePolluting(const std::string&
         if (g_protected_libstdcpp.find(sym) != g_protected_libstdcpp.end()) {
             // Symbol pollution, kill them
             // And report the symbol that killed them
-            return { true, sym };
+            ke::SafeSprintf(error, maxlength, "module will pollute \"%s\". Hide libstdc++ or the symbol you have defined", sym.c_str());
+            return true;
         }
     }
+
+    if (!gnu_unique.empty()) {
+        ke::SafeSprintf(error, maxlength, "module contains a STB_GNU_UNIQUE \"%s\" symbol. Hide or remove it", gnu_unique.c_str());
+        return true;
+    }
+
+    if (no_delete) {
+        ke::SafeStrcpy(error, maxlength, "module contains NODELETE flag");
+        return true;
+    }
 #endif
-    return { false, {} };
+    return false;
 }
