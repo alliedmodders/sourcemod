@@ -4,131 +4,115 @@
 	{
 		"Offsets"
 		{
-			"CanBeAutobalanced"
-			{
-				"windows"	"462"
-				"linux"		"463"
-				"mac"		"463"
-			}
-			"Blocked"
-			{
-				"windows"	"102"
-				"linux"		"103"
-				"mac"		"103"
-			}
 			"EndTouch"
 			{
-				"windows"	"100"
-				"linux"		"101"
-				"mac"		"101"
+				"linux64"	"104"
 			}
 			"FireBullets"
 			{
-				"windows"	"112"
-				"linux"		"113"
-				"mac"		"113"
+				"linux64"	"116"
+			}
+			"GroundEntChanged"
+			{
+				"linux64"	"184"
 			}
 			"OnTakeDamage"
 			{
-				"windows"	"62"
-				"linux"		"63"
-				"mac"		"63"
+				"linux64"	"65"
 			}
 			"OnTakeDamage_Alive"
 			{
-				"windows"	"273"
-				"linux"		"274"
-				"mac"		"274"
+				"linux64"	"281"
 			}
 			"PreThink"
 			{
-				"windows"	"333"
-				"linux"		"334"
-				"mac"		"334"
+				"linux64"	"341"
 			}
 			"PostThink"
 			{
-				"windows"	"334"
-				"linux"		"335"
-				"mac"		"335"
+				"linux64"	"342"
+			}
+			"Reload"
+			{
+				"linux64"	"277"
 			}
 			"SetTransmit"
 			{
-				"windows"	"20"
-				"linux"		"21"
-				"mac"		"21"
+				"linux64"	"23"
 			}
 			"ShouldCollide"
 			{
-				"windows"	"16"
-				"linux"		"17"
-				"mac"		"17"
+				"linux64"	"18"
 			}
 			"Spawn"
 			{
-				"windows"	"22"
-				"linux"		"23"
-				"mac"		"23"
+				"linux64"	"26"
 			}
 			"StartTouch"
 			{
-				"windows"	"98"
-				"linux"		"99"
-				"mac"		"99"
+				"linux64"	"102"
 			}
 			"Think"
 			{
-				"windows"	"47"
-				"linux"		"48"
-				"mac"		"48"
+				"linux64"	"50"
 			}
 			"Touch"
 			{
-				"windows"	"99"
-				"linux"		"100"
-				"mac"		"100"
+				"linux64"	"103"
 			}
 			"TraceAttack"
 			{
-				"windows"	"60"
-				"linux"		"61"
-				"mac"		"61"
+				"linux64"	"63"
 			}
-			"VPhysicsUpdate"
+			"Use"
 			{
-				"windows"	"158"
-				"linux"		"159"
-				"mac"		"159"
+				"linux64"	"101"
 			}
 			"Weapon_CanSwitchTo"
 			{
-				"windows"	"267"
-				"linux"		"268"
-				"mac"		"268"
+				"linux64"	"275"
 			}
 			"Weapon_CanUse"
 			{
-				"windows"	"261"
-				"linux"		"262"
-				"mac"		"262"
+				"linux64"	"269"
 			}
 			"Weapon_Drop"
 			{
-				"windows"	"264"
-				"linux"		"265"
-				"mac"		"265"
+				"linux64"	"272"
 			}
 			"Weapon_Equip"
 			{
-				"windows"	"262"
-				"linux"		"263"
-				"mac"		"263"
+				"linux64"	"270"
 			}
 			"Weapon_Switch"
 			{
-				"windows"	"265"
-				"linux"		"266"
-				"mac"		"266"
+				"linux64"	"273"
+			}
+			"VPhysicsUpdate"
+			{
+				"linux64"	"163"
+			}
+			"Blocked"
+			{
+				"linux64"	"106"
+			}
+			"CanBeAutobalanced"
+			{
+				"linux64"	"474"
+			}
+			"GetMaxHealth"
+			{
+				"linux64"	"121"
+			}
+		}
+	}
+	"#default"
+	{
+		"Offsets"
+		{
+			"EntityListeners"
+			{
+				"linux64"	"262200"
 			}
 		}
 	}
