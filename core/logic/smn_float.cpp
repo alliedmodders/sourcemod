@@ -193,6 +193,9 @@ static cell_t sm_RoundToNearest(IPluginContext *pCtx, const cell_t *params)
 	float val = sp_ctof(params[1]);
 
 	int oldmethod = fegetround();
+	if (oldmethod == FE_TONEAREST)
+		return (cell_t)lrintf(val);
+
 	fesetround(FE_TONEAREST);
 	cell_t result = (cell_t)lrintf(val);
 	fesetround(oldmethod);
