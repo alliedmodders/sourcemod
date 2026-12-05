@@ -2253,7 +2253,7 @@ CURLcode Curl_http(struct connectdata *conn, bool *done)
     if (data->set.proxy_transfer_mode) {
       /* when doing ftp, append ;type=<a|i> if not present */
       if(checkprefix("ftp://", ppath) || checkprefix("ftps://", ppath)) {
-        char *p = strstr(ppath, ";type=");
+        const char *p = strstr(ppath, ";type=");
         if(p && p[6] && p[7] == 0) {
           switch (toupper((int)((unsigned char)p[6]))) {
           case 'A':

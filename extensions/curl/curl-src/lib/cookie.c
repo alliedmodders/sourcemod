@@ -411,7 +411,7 @@ Curl_cookie_add(struct SessionHandle *data,
 
     if(!badcookie && !co->path && path) {
       /* no path was given in the header line, set the default  */
-      char *endslash = strrchr(path, '/');
+      const char *endslash = strrchr(path, '/');
       if(endslash) {
         size_t pathlen = endslash-path+1; /* include the ending slash */
         co->path=malloc(pathlen+1); /* one extra for the zero byte */
