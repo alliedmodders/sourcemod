@@ -57,6 +57,7 @@
 #include "RootConsoleMenu.h"
 #include "CellArray.h"
 #include "smn_entitylump.h"
+#include "SymbolsWarden.h"
 #include "sourcepawn/vm/environment.h"
 #include <bridge/include/BridgeAPI.h>
 #include <bridge/include/IProviderCallbacks.h>
@@ -240,6 +241,7 @@ static sm_logic_t logic =
 	&g_Logger,
 	&g_RootMenu,
 	&sProviderCallbackListener,
+	g_SymWarden,
 	-1.0f
 };
 
@@ -294,31 +296,3 @@ void CoreNativesToAdd::OnSourceModAllInitialized()
 {
 	g_CoreNatives.AddNatives(m_NativeList);
 }
-
-/* Overload a few things to prevent libstdc++ linking */
-#if defined __linux__ || defined __APPLE__
-extern "C" void __cxa_pure_virtual(void)
-{
-}
-
-void *operator new(size_t size)
-{
-	return malloc(size);
-}
-
-void *operator new[](size_t size) 
-{
-	return malloc(size);
-}
-
-void operator delete(void *ptr) noexcept
-{
-	free(ptr);
-}
-
-void operator delete[](void * ptr) noexcept
-{
-	free(ptr);
-}
-#endif
-

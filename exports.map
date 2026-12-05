@@ -1,6 +1,7 @@
 {
     global:
         CreateInterface_MMS;
+        UnloadInterface_MMS;
         CreateInterface;
         logic_load;
         get_textparsers;

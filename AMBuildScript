@@ -278,7 +278,7 @@ class SMConfig(object):
       '-Wno-non-virtual-dtor',
       '-Wno-overloaded-virtual',
       '-Wno-register',
-      '-fvisibility-inlines-hidden',
+      '-fvisibility-inlines-hidden'
     ]
 
     have_gcc = cxx.family == 'gcc'

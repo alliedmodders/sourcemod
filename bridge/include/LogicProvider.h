@@ -51,6 +51,7 @@ class IExtensionSys;
 class ITextParsers;
 class ILogger;
 class ICellArray;
+class ISymbolsWarden;
 
 struct sm_logic_t
 {
@@ -87,6 +88,7 @@ struct sm_logic_t
 	ILogger			*logger;
 	IRootConsole	*rootmenu;
 	IProviderCallbacks *callbacks;
+	ISymbolsWarden  *symwarden;
 	float			sentinel;
 };
 
