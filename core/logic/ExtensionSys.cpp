@@ -168,10 +168,17 @@ bool CLocalExtension::Load(char *error, size_t maxlength)
 		return false;
 	}
 
-	if (!std::filesystem::exists(m_Path)) {
-		ke::SafeSprintf(error, maxlength,
-			"Refusing to load extension.\nFile \"%s\" does not exist.",
-			m_Path.c_str());
+	std::error_code ec = {};
+	if (!std::filesystem::exists(m_Path, ec)) {
+		if (ec) {
+			ke::SafeSprintf(error, maxlength,
+				"Cannot load extension.\nError: \"%s\".",
+				ec.message().c_str());
+		} else {
+			ke::SafeSprintf(error, maxlength,
+				"Cannot load extension.\nFile \"%s\" does not exist.",
+				m_Path.c_str());
+		}
 		return false;
 	}
 

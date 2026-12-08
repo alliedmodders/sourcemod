@@ -17,12 +17,14 @@
 #include <fcntl.h>
 #include <elf.h>
 #endif
+#include <am-raii.h>
 
 #if defined( KE_LINUX )
 // This function resolves a library like LD would have if you had dlopen() (with a few catch)
 std::string resolve_library(const std::string& name) {
-    std::filesystem::path exe_path = std::filesystem::canonical("/proc/self/exe");
-    if (exe_path.empty()) {
+    std::error_code ec = {};
+    std::filesystem::path exe_path = std::filesystem::canonical("/proc/self/exe", ec);
+    if (ec || exe_path.empty()) {
         return {};
     }
 
@@ -137,18 +139,18 @@ bool parse_dynsym(const std::string& filepath,
     if (fd < 0) {
         return false;
     }
+    auto close_fd = ke::MakeScopeGuard([fd]() { close(fd); });
 
     struct stat st;
     if (fstat(fd, &st) < 0) {
-        close(fd);
         return false;
     }
 
     void* map = mmap(nullptr, st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
-    close(fd);
     if (map == MAP_FAILED) {
         return false;
     }
+    auto close_map = ke::MakeScopeGuard([map, st]() { munmap(map, st.st_size); });
 
 #if defined( KE_ARCH_X64 )
     using Elf_Shdr = Elf64_Shdr;
@@ -156,7 +158,6 @@ bool parse_dynsym(const std::string& filepath,
     using Elf_Sym = Elf64_Sym;
     using Elf_Phdr = Elf64_Phdr;
     using Elf_Dyn = Elf64_Dyn;
-#define ELF_ST_TYPE ELF64_ST_TYPE
 #define ELF_ST_BIND ELF64_ST_BIND
 #define ELF_ST_VISIBILITY ELF64_ST_VISIBILITY
 #else
@@ -165,34 +166,53 @@ bool parse_dynsym(const std::string& filepath,
     using Elf_Sym = Elf32_Sym;
     using Elf_Phdr = Elf32_Phdr;
     using Elf_Dyn = Elf32_Dyn;
-#define ELF_ST_TYPE ELF32_ST_TYPE
 #define ELF_ST_BIND ELF32_ST_BIND
 #define ELF_ST_VISIBILITY ELF32_ST_VISIBILITY
 #endif
-    auto* ehdr = static_cast<Elf_Ehdr*>(map);
+    const auto base = static_cast<const std::int8_t*>(map);
+    const auto end = static_cast<const std::int8_t*>(base + st.st_size);
+    auto is_within_map = [base, end](const void* ptr, const size_t size) -> bool {
+        return ((reinterpret_cast<const std::int8_t*>(ptr) >= base
+        && reinterpret_cast<const std::int8_t*>(ptr) < end)
+        && ((reinterpret_cast<const std::int8_t*>(ptr) + size) >= base
+        && (reinterpret_cast<const std::int8_t*>(ptr) + size) <= end
+        && (reinterpret_cast<const std::int8_t*>(ptr) + size) >= ptr
+        ));
+    };
 
-    if (std::memcmp(ehdr->e_ident, ELFMAG, SELFMAG) != 0) {
-        munmap(map, st.st_size);
+    if (!is_within_map(base, sizeof(Elf_Ehdr))) {
         return false;
     }
 
-    // 2. Locate Section Headers and Section Header String Table (.shstrtab)
-    auto base = static_cast<const std::int8_t*>(map);
+    const auto ehdr = reinterpret_cast<const Elf_Ehdr*>(base);
+    if (std::memcmp(ehdr->e_ident, ELFMAG, SELFMAG) != 0) {
+        return false;
+    }
+
+    if (!is_within_map(base, ehdr->e_shoff)) {
+        return false;
+    }
     auto shdr = reinterpret_cast<const Elf_Shdr*>(base + ehdr->e_shoff);
 
+    if (!is_within_map(shdr, ehdr->e_shnum * sizeof(const Elf_Shdr))) {
+        return false;
+    }
+
     // Locate .dynsym and .dynstr
-    int dynsym = -1;
-    int dynstr = -1;
-    for (int i = 0; i < ehdr->e_shnum && (dynsym == -1 || dynstr == -1); ++i) {
+    unsigned int dynsym = 0xffff;
+    unsigned int dynstr = 0xffff;
+    for (int i = 0; i < ehdr->e_shnum && (dynsym == 0xffff || dynstr == 0xffff); ++i) {
         if (shdr[i].sh_type == SHT_DYNSYM) {
             dynsym = i;
-        } else if (shdr[i].sh_type == SHT_STRTAB) {
-            dynstr = i;
+            dynstr = shdr[i].sh_link;
         }
     }
 
-    if (dynsym == -1 || dynstr == -1) {
-        munmap(map, st.st_size);
+    if (dynsym == 0xffff || dynstr == 0xffff) {
+        return false;
+    }
+
+    if (dynsym >= ehdr->e_shnum || dynstr >= ehdr->e_shnum) {
         return false;
     }
 
@@ -200,10 +220,25 @@ bool parse_dynsym(const std::string& filepath,
     const auto& dynsym_hdr = shdr[dynsym];
     const auto& dynstr_hdr = shdr[dynstr];
 
+    if (!is_within_map(base, dynstr_hdr.sh_offset)) {
+        return false;
+    }
     const char* str = reinterpret_cast<const char*>(base + dynstr_hdr.sh_offset);
 
+    if (!is_within_map(str, dynstr_hdr.sh_size)) {
+        return false;
+    }
+    const char* str_end = str + dynstr_hdr.sh_size;
+
+    if (!is_within_map(base, dynsym_hdr.sh_offset)) {
+        return false;
+    }
     auto syms = reinterpret_cast<const Elf_Sym*>(base + dynsym_hdr.sh_offset);
+
     size_t sym_count = dynsym_hdr.sh_size / sizeof(Elf_Sym);
+    if (!is_within_map(syms, sym_count * sizeof(Elf_Sym))) {
+        return false;
+    }
 
     for (size_t j = 0; j < sym_count; ++j) {
         const auto& sym = syms[j];
@@ -213,7 +248,22 @@ bool parse_dynsym(const std::string& filepath,
             // We only want public global (and maybe weak) symbols
             unsigned char bind = ELF_ST_BIND(sym.st_info);
             unsigned char visi = ELF_ST_VISIBILITY(sym.st_other);
+            if (sym.st_name >= dynstr_hdr.sh_size) {
+                return false;
+            }
+
+            if (!is_within_map(str, sym.st_name)) {
+                return false;
+            }
             const char* sym_name = str + sym.st_name;
+
+            if (sym_name >= str_end) {
+                return false;
+            }
+
+            if (std::memchr(sym_name, 0x0, static_cast<size_t>(str_end - sym_name)) == nullptr) {
+                return false;
+            }
 
             if ((visi == STV_PROTECTED || visi == STV_DEFAULT)
             && ((include_weak && bind == STB_WEAK) || bind == STB_GLOBAL)) {
@@ -229,11 +279,29 @@ bool parse_dynsym(const std::string& filepath,
     }
 
     // Look for NODELETE flag
+    if (!is_within_map(base, ehdr->e_phoff)) {
+        return false;
+    }
     auto phdrs = reinterpret_cast<const Elf_Phdr*>(base + ehdr->e_phoff);
+
+    if (!is_within_map(phdrs, ehdr->e_phnum * sizeof(const Elf_Phdr))) {
+        return false;
+    }
+
     for (int i = 0; i < ehdr->e_phnum && !no_delete; i++) {
         if (phdrs[i].p_type == PT_DYNAMIC) {
+            if (!is_within_map(base, phdrs[i].p_offset)) {
+                return false;
+            }
             auto dyn = (Elf_Dyn *)(base + phdrs[i].p_offset);
-            for (; dyn->d_tag != DT_NULL && !no_delete; dyn++) {
+            size_t dyn_count = phdrs[i].p_filesz / sizeof(Elf_Dyn);
+
+            if (!is_within_map(dyn, dyn_count * sizeof(Elf_Dyn))) {
+                return false;
+            }
+            auto dyn_end = dyn + dyn_count;
+
+            for (; dyn < dyn_end && dyn->d_tag != DT_NULL && !no_delete; dyn++) {
                 if (dyn->d_tag == DT_FLAGS_1) {
                     if (dyn->d_un.d_val & DF_1_NODELETE) {
                         no_delete = true;
@@ -243,7 +311,6 @@ bool parse_dynsym(const std::string& filepath,
         }
     }
 
-    munmap(map, st.st_size);
     return true;
 }
 
