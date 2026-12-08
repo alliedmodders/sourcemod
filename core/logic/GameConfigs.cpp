@@ -30,6 +30,7 @@
 #include "common_logic.h"
 #include <string.h>
 #include <stdlib.h>
+#include <algorithm>
 #include <sstream>
 #include <list>
 #include <string>
@@ -818,6 +819,19 @@ static MasterReader master_reader;
 
 bool CGameConfig::Reparse(char *error, size_t maxlength)
 {
+	/* A game config is a chain of files; let listeners bracket the whole chain so
+	 * they can key whatever they read off of it to this game config. */
+	g_GameConfigs.NotifyGameConfigStart(this, m_File);
+
+	bool success = ReparseInternal(error, maxlength);
+
+	g_GameConfigs.NotifyGameConfigEnd(this, m_File, success);
+
+	return success;
+}
+
+bool CGameConfig::ReparseInternal(char *error, size_t maxlength)
+{
 	/* Reset cached data */
 	m_Offsets.clear();
 	m_Props.clear();
@@ -996,6 +1010,15 @@ void CGameConfig::SetParseEngine(const char *engine)
 bool CGameConfig::GetOffset(const char *key, int *value)
 {
 	return m_Offsets.retrieve(key, value);
+}
+
+const char *CGameConfig::GetFile()
+{
+	/**
+	 * Identifies the config by name, ensuring that extensions can map a given GameData handle
+	 * to the values parsed by the user game config hooks.
+	 */
+	return m_File;
 }
 
 const char *CGameConfig::GetKeyValue(const char *key)
@@ -1255,6 +1278,53 @@ void GameConfigManager::RemoveUserConfigHook(const char *sectionname, ITextListe
 
 	m_customHandlers.remove(sectionname);
 	return;
+}
+
+void GameConfigManager::AddUserGameConfigHook(const char *sectionname, ITextListener_GameConfig *listener)
+{
+	m_customHandlers.replace(sectionname, static_cast<ITextListener_SMC *>(listener));
+
+	if (std::find(m_fileListeners.begin(), m_fileListeners.end(), listener) == m_fileListeners.end())
+	{
+		m_fileListeners.push_back(listener);
+	}
+}
+
+void GameConfigManager::RemoveUserGameConfigHook(ITextListener_GameConfig *listener)
+{
+	/* Section hooks are registered alongside the listener, drop them with it. */
+	std::vector<std::string> sections;
+	for (auto iter = m_customHandlers.iter(); !iter.empty(); iter.next())
+	{
+		if (iter->value == static_cast<ITextListener_SMC *>(listener))
+		{
+			sections.emplace_back(iter->key);
+		}
+	}
+
+	for (const auto &section : sections)
+	{
+		m_customHandlers.remove(section.c_str());
+	}
+
+	m_fileListeners.erase(std::remove(m_fileListeners.begin(), m_fileListeners.end(), listener),
+		m_fileListeners.end());
+}
+
+void GameConfigManager::NotifyGameConfigStart(IGameConfig *config, const char *file)
+{
+	for (auto listener : m_fileListeners)
+	{
+		listener->ReadGameConf_StartFile(config, file);
+	}
+}
+
+void GameConfigManager::NotifyGameConfigEnd(IGameConfig *config, const char *file, bool success)
+{
+	for (auto listener : m_fileListeners)
+	{
+		listener->ReadGameConf_EndFile(config, file, success);
+	}
 }
 
 void GameConfigManager::AcquireLock()

@@ -58,6 +58,8 @@ public:
 	bool EnterFile(const char *file, char *error, size_t maxlength);
 	void SetBaseEngine(const char *engine);
 	void SetParseEngine(const char *engine);
+private:
+	bool ReparseInternal(char *error, size_t maxlength);
 public: //ITextListener_SMC
 	SMCResult ReadSMC_NewSection(const SMCStates *states, const char *name);
 	SMCResult ReadSMC_KeyValue(const SMCStates *states, const char *key, const char *value);
@@ -68,6 +70,7 @@ public: //IGameConfig
 	SendProp *GetSendProp(const char *key);
 	bool GetMemSig(const char *key, void **addr);
 	bool GetAddress(const char *key, void **addr);
+	const char *GetFile();
 public: //NameHashSet
 	static inline bool matches(const char *key, const CGameConfig *value)
 	{
@@ -168,6 +171,8 @@ public: //IGameConfigManager
 		HandleError *err);
 	void AddUserConfigHook(const char *sectionname, ITextListener_SMC *listener);
 	void RemoveUserConfigHook(const char *sectionname, ITextListener_SMC *listener);
+	void AddUserGameConfigHook(const char *sectionname, ITextListener_GameConfig *listener);
+	void RemoveUserGameConfigHook(ITextListener_GameConfig *listener);
 	void AcquireLock();
 	void ReleaseLock();
 public: //SMGlobalClass
@@ -177,11 +182,15 @@ public: //SMGlobalClass
 public:
 	bool TryGetGameBinaryInfo(const char* pszName, GameBinaryInfo* pDest);
 	void RemoveCachedConfig(CGameConfig *config);
+public: //Game config file notifications
+	void NotifyGameConfigStart(IGameConfig *config, const char *file);
+	void NotifyGameConfigEnd(IGameConfig *config, const char *file, bool success);
 private:
 	void CacheGameBinaryInfo(const char* pszName);
 private:
 	NameHashSet<CGameConfig *> m_Lookup;
 	StringHashMap<GameBinaryInfo> m_gameBinInfos;
+	std::vector<ITextListener_GameConfig *> m_fileListeners;
 public:
 	StringHashMap<ITextListener_SMC *> m_customHandlers;
 	GameBinPathManager m_gameBinPathManager;
