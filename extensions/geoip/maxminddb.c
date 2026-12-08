@@ -1067,14 +1067,9 @@ static int find_ipv4_start_node(MMDB_s *const mmdb) {
 static uint8_t record_type(const MMDB_s *const mmdb, uint64_t record) {
     uint32_t node_count = mmdb->metadata.node_count;
 
-    /* Ideally we'd check to make sure that a record never points to a
-     * previously seen value, but that's more complicated. For now, we can
-     * at least check that we don't end up at the top of the tree again. */
-    if (record == 0) {
-        DEBUG_MSG("record has a value of 0");
-        return MMDB_RECORD_TYPE_INVALID;
-    }
-
+    /* MaxMind's mmdbwriter v2.0 (October 2026) introduced subtree deduplication
+     * which allows backward node pointers, including pointers to node 0.
+     * Record value 0 is now a valid SEARCH_NODE, not an error. */
     if (record < node_count) {
         return MMDB_RECORD_TYPE_SEARCH_NODE;
     }
@@ -1383,10 +1378,15 @@ static int decode_one_follow(const MMDB_s *const mmdb,
     if (entry_data->type == MMDB_DATA_TYPE_POINTER) {
         uint32_t next = entry_data->offset_to_next;
         CHECKED_DECODE_ONE(mmdb, entry_data->pointer, entry_data);
-        /* Pointers to pointers are illegal under the spec */
+        /* MaxMind's mmdbwriter v2.0 (October 2026) introduced nested data pointer
+         * packing — frequently reused values are referenced via pointer chains.
+         * Follow one additional level instead of rejecting as invalid. */
         if (entry_data->type == MMDB_DATA_TYPE_POINTER) {
-            DEBUG_MSG("pointer points to another pointer");
-            return MMDB_INVALID_DATA_ERROR;
+            CHECKED_DECODE_ONE(mmdb, entry_data->pointer, entry_data);
+            if (entry_data->type == MMDB_DATA_TYPE_POINTER) {
+                DEBUG_MSG("pointer chain depth exceeded");
+                return MMDB_INVALID_DATA_ERROR;
+            }
         }
 
         /* The pointer could point to any part of the data section but the
@@ -1707,10 +1707,17 @@ static int get_entry_data_list(const MMDB_s *const mmdb,
                                    entry_data_list->entry_data.pointer,
                                &entry_data_list->entry_data);
 
-            /* Pointers to pointers are illegal under the spec */
+            /* MaxMind's mmdbwriter v2.0 (October 2026) introduced nested data pointer
+             * packing — follow one additional pointer level instead of rejecting. */
             if (entry_data_list->entry_data.type == MMDB_DATA_TYPE_POINTER) {
-                DEBUG_MSG("pointer points to another pointer");
-                return MMDB_INVALID_DATA_ERROR;
+                CHECKED_DECODE_ONE(mmdb,
+                                   last_offset =
+                                       entry_data_list->entry_data.pointer,
+                                   &entry_data_list->entry_data);
+                if (entry_data_list->entry_data.type == MMDB_DATA_TYPE_POINTER) {
+                    DEBUG_MSG("pointer chain depth exceeded");
+                    return MMDB_INVALID_DATA_ERROR;
+                }
             }
 
             if (entry_data_list->entry_data.type == MMDB_DATA_TYPE_ARRAY ||
