@@ -51,7 +51,7 @@
 				/* CTFPlayer::Regenerate */
 				/* String : "item_meter_resupply_denied" -> subroutine with string "player_regenerate"*/
 				"library"	"server"
-				"windows"	"\x55\x8B\xEC\x83\xEC\x44\x53\x56\x57\x8B\xF9"
+				"windows"	"\x55\x8B\xEC\x83\xEC\x44\x53\x56\x57\x8B\xF9\x8B\x07"
 				"windows64"	"\x48\x8B\xC4\x88\x50\x10\x48\x81\xEC\xD8\x00\x00\x00"
 				"linux"		"@_ZN9CTFPlayer10RegenerateEb"
 				"linux64"	"@_ZN9CTFPlayer10RegenerateEb"
@@ -81,8 +81,8 @@
 				/* CTFPlayer::SetPowerplayEnabled */
 				/* String: "scenes/player/pyro/low/1485.vcd" -> Main fuction -> That main function again.*/
 				"library"	"server"
-				"windows"	"\x55\x8B\xEC\x80\x7D\x08\x00\x56\x57\x8B\xF9"
-				"windows64"	"\x48\x89\x5C\x24\x08\x57\x48\x83\xEC\x20\x48\x8D\x99\x60\x28\x00\x00"
+				"windows"	"\x55\x8B\xEC\x80\x7D\x08\x00\x56\x57\x8B\xF9\x8D\xB7\xC8\x23\x00\x00"
+				"windows64"	"\x48\x89\x5C\x24\x2A\x57\x48\x83\xEC\x2A\x48\x8D\x99\x2A\x2A\x2A\x2A\x48\x8B\xF9\x84\xD2"
 				"linux"		"@_ZN9CTFPlayer19SetPowerplayEnabledEb"
 				"linux64"	"@_ZN9CTFPlayer19SetPowerplayEnabledEb"
 			}
@@ -111,7 +111,7 @@
 				/* CTFPlayerShared::MakeBleed */
 				/* String: "InputBleedPlayer"/"BleedPlayer" follow to the input subroutine (CTFPlayer::InputBleedPlayer), MakeBleed is the last called subroutine.*/
 				"library" 	"server"
-				"windows"	"\x55\x8B\xEC\x83\xEC\x10\x53\x8B\xD9\x89\x5D\xF8\x8B\x8B\x8C\x01\x00\x00"
+				"windows"	"\x55\x8B\xEC\x83\xEC\x10\x53\x8B\xD9\x89\x5D\xF4\x8B\x8B\x8C\x01\x00\x00"
 				"windows64"	"\x40\x56\x41\x55\x41\x57"
 				"linux"		"@_ZN15CTFPlayerShared9MakeBleedEP9CTFPlayerP13CTFWeaponBasefibi"
 				"linux64"	"@_ZN15CTFPlayerShared9MakeBleedEP9CTFPlayerP13CTFWeaponBasefibi"
