@@ -306,6 +306,15 @@ void CleanupHooks(IPluginContext *pContext)
 
 		if(pContext == NULL || pContext == manager->callback->plugin_callback->GetParentRuntime()->GetDefaultContext())
 		{
+			if(pContext != NULL)
+			{
+				// The plugin being unloaded has already run OnPluginEnd, and
+				// OnPluginUnloaded listeners must not cause the plugin to
+				// re-enter script code (public/IPluginSys.h), so its removal
+				// callback cannot fire here.
+				manager->remove_callback = nullptr;
+			}
+
 			delete manager;
 			g_pHooks.erase(g_pHooks.begin() + i);
 		}
