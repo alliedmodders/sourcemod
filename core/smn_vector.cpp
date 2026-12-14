@@ -30,6 +30,7 @@
  */
 
 #include "sm_globals.h"
+#include <float.h>
 #include <vector.h>
 #if SOURCE_ENGINE >= SE_ORANGEBOX
 #include <mathlib.h>
@@ -177,7 +178,11 @@ static cell_t NormalizeVector(IPluginContext *pContext, const cell_t *params)
 	pContext->LocalToPhysAddr(params[1], &addr);
 
 	Vector source(sp_ctof(addr[0]), sp_ctof(addr[1]), sp_ctof(addr[2]));
-	float length = VectorNormalize(source);
+	float length = source.Length();
+	float ilength = 1.0f / (length + FLT_EPSILON);
+	source.x *= ilength;
+	source.y *= ilength;
+	source.z *= ilength;
 
 	pContext->LocalToPhysAddr(params[2], &addr);
 	SET_VECTOR(addr, source);
