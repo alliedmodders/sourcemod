@@ -16,6 +16,11 @@
 	{
 		"Offsets"
 		{
+			"Blocked"
+			{
+				"windows"	"103"
+				"linux"		"104"
+			}
 			"CanBeAutobalanced"
 			{
 				"windows"	"464"
@@ -39,7 +44,7 @@
 			"GroundEntChanged"
 			{
 				"windows"	"178"
-				"linux"		"179"
+				"linux"		"180"
 			}
 			"OnTakeDamage"
 			{

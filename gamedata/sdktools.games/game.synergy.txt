@@ -19,7 +19,6 @@
 			/* Offset into CBaseTempEntity constructor */
 			"s_pTempEntities"
 			{
-				"windows"	"16"
 				"linux"		"20"
 			}
 			"GetTEName"
@@ -44,12 +43,12 @@
 			"CBaseTempEntity"
 			{
 				"library"	"server"
-				"windows"	"\x55\x89\xE5\x89\xC8\x8B\x4D\x08\xC7\x00\x2A\x2A\x2A\x2A\x89\x48\x04"
 				"linux"		"@_ZN15CBaseTempEntityC2EPKc"
 			}
 			"s_pTempEntities"
 			{
 				"library"	"server"
+				"windows"	"@?s_pTempEntities@CBaseTempEntity@@0PAV1@A"
 				"linux"		"@_ZN15CBaseTempEntity15s_pTempEntitiesE"
 			}
 		}
@@ -65,7 +64,7 @@
 			"FindEntityByClassname"
 			{
 				"library"	"server"
-				"windows"	"\x55\x89\xE5\x53\x57\x56\x83\xEC\x08\x8B\x45\x2A\x85\xC0\x0F\x85"
+				"windows"	"@?FindEntityByClassname@CGlobalEntityList@@QAEPAVCBaseEntity@@PAV2@PBD@Z"
 				"linux"		"@_ZN17CGlobalEntityList21FindEntityByClassnameEP11CBaseEntityPKc"
 			}
 		}
@@ -79,7 +78,7 @@
 			"FireOutput"
 			{
 				"library"	"server"
-				"windows"	"\x55\x89\xE5\x53\x57\x56\x81\xEC\x10\x01\x00\x00\x8B\x71"
+				"windows"	"@?FireOutput@CBaseEntityOutput@@QAEXVvariant_t@@PAVCBaseEntity@@1M@Z"
 				"linux"		"@_ZN17CBaseEntityOutput10FireOutputE9variant_tP11CBaseEntityS2_f"
 			}
 			"LookupAttachment"
@@ -90,8 +89,28 @@
 				 * That function is CBaseAnimating::LookupAttachment.
 				 */
 				"library"	"server"
-				"windows"	"\x31\xC0\x80\xB9\x2A\x2A\x2A\x2A\x00\x0F\x85"
+				"windows"	"@?LookupAttachment@CBaseAnimating@@QAEHPBD@Z"
 				"linux"		"@_ZN14CBaseAnimating16LookupAttachmentEPKc"
+			}
+		}
+	}
+	
+	"#default"
+	{
+		"Offsets"
+		{
+			"SetUserCvar"
+			{
+				"windows"	"19"
+			}
+			"SetClientName"
+			{
+				"windows"	"18"
+			}
+			"InfoChanged"
+			{
+				"windows"	"152"
+				"linux"		"152"
 			}
 		}
 	}
@@ -138,7 +157,7 @@
 			}
 			"CommitSuicide"
 			{
-				"windows"	"446"
+				"windows"	"447"
 				"linux"		"447"
 			}
 			"GetVelocity"
@@ -195,7 +214,7 @@
 		
 		"Keys"
 		{
-			"GameRulesProxy"		"CNHL2MPGameRulesProxy"
+			"GameRulesProxy"		"CHL2MPGameRulesProxy"
 			"GameRulesDataTable"	"hl2mp_gamerules_data"
 		}
 	}
