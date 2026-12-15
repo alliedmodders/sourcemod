@@ -1402,7 +1402,7 @@ static cell_t sm_CommandIteratorNext(IPluginContext *pContext, const cell_t *par
 		iter->iter = cmds.begin();
 		iter->started = true;
 	}
-	else
+	else if (iter->iter != cmds.end())
 	{
 		iter->iter++;
 	}
