@@ -214,12 +214,12 @@ public:
 	 */
 	virtual void OnPluginUnloaded(IPlugin *plugin)
 	{
-		for (auto e : m_PanelHandlers)
+		for (size_t i = 0; i < m_PanelHandlers.size(); i++)
 		{
-			if (e->m_pPlugin == plugin)
+			if (m_PanelHandlers[i]->m_pPlugin == plugin)
 			{
-				e->m_pPlugin = nullptr;
-				e->m_pFunc = nullptr;
+				m_PanelHandlers[i]->m_pPlugin = NULL;
+				m_PanelHandlers[i]->m_pFunc = NULL;
 			}
 		}
 	}

@@ -63,9 +63,8 @@ EventManager::EventManager() : m_EventType(0),
 EventManager::~EventManager()
 {
 	/* Free memory used by EventInfo structs if any */
-	while (!m_FreeEvents.empty())
-	{
-		delete (m_FreeEvents.top());
+	while (!m_FreeEvents.empty()) {
+		delete m_FreeEvents.top();
 		m_FreeEvents.pop();
 	}
 }

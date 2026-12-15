@@ -1515,6 +1515,7 @@ static cell_t sm_CommandIteratorPlugin(IPluginContext *pContext, const cell_t *p
 	{
 		return pContext->ThrowNativeError("Invalid CommandIterator Handle %x", params[1]);
 	}
+
 	const std::list<ConCmdInfo *> &cmds = g_ConCmds.GetCommandList();
 	if (!iter->started || iter->iter == cmds.end())
 	{

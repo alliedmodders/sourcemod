@@ -49,8 +49,6 @@
 #include <bridge/include/IProviderCallbacks.h>
 #include <bridge/include/ILogger.h>
 
-/**/
-
 SourceModBase g_SourceMod;
 
 std::string g_BaseDir;
