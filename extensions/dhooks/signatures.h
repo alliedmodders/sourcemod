@@ -34,6 +34,7 @@
 
 #include "extension.h"
 #include "util.h"
+#include <map>
 #include <string>
 #include <vector>
 #include <sm_hashmap.h>
@@ -61,23 +62,35 @@ public:
 	ThisPointerType thisType;
 };
 
-class SignatureGameConfig : public ITextListener_SMC {
+class SignatureGameConfig : public ITextListener_GameConfig {
 public:
-	SignatureWrapper *GetFunctionSignature(const char *function);
+	SignatureWrapper *GetFunctionSignature(const char *file, const char *function);
 public:
 	//ITextListener_SMC
 	SMCResult ReadSMC_NewSection(const SMCStates *states, const char *name);
 	SMCResult ReadSMC_KeyValue(const SMCStates *states, const char *key, const char *value);
 	SMCResult ReadSMC_LeavingSection(const SMCStates *states);
 	void ReadSMC_ParseStart();
+	//ITextListener_GameConfig
+	void ReadGameConf_StartFile(IGameConfig *config, const char *file);
+	void ReadGameConf_EndFile(IGameConfig *config, const char *file, bool success);
 
 private:
+	typedef StringHashMap<SignatureWrapper *> SignatureMap;
+
+	// Definitions are scoped to the game config they were read from; a config is
+	// a chain of files, so this still merges e.g. a "#default" section with the
+	// game specific sections that override it.
+	SignatureMap &CurrentSignatures();
+	void ClearSignatures(const std::string &file);
+
 	ReturnType GetReturnTypeFromString(const char *str);
 	HookParamType GetHookParamTypeFromString(const char *str);
 	Register_t GetCustomRegisterFromString(const char *str);
 
 private:
-	StringHashMap<SignatureWrapper *> signatures_;
+	std::map<std::string, SignatureMap> signatures_;
+	std::vector<std::string> file_stack_;
 };
 
 extern SignatureGameConfig *g_pSignatures;

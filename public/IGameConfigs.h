@@ -42,7 +42,7 @@
  */
 
 #define SMINTERFACE_GAMECONFIG_NAME			"IGameConfigManager"
-#define SMINTERFACE_GAMECONFIG_VERSION		6
+#define SMINTERFACE_GAMECONFIG_VERSION		7
 
 class SendProp;
 
@@ -98,6 +98,58 @@ namespace SourceMod
 		 * @return				True on success, false on failure.
 		 */
 		virtual bool GetAddress(const char *key, void **addr) =0;
+
+		/**
+		 * @brief Returns the name of this game config file, as passed to
+		 * IGameConfigManager::LoadGameConfigFile().
+		 *
+		 * @return				String containing the name of the game config file.
+		 */
+		virtual const char *GetFile() =0;
+	};
+
+	/**
+	 * @brief Extends ITextListener_SMC with notifications about the game config
+	 * files a hooked section is read from.
+	 *
+	 * A game config is not a single file: loading one may pull in a master file,
+	 * any number of game specific files it references, and any number of custom
+	 * override files. ReadGameConf_StartFile() and ReadGameConf_EndFile()
+	 * bracket the parsing of that entire chain, and are called even if none of
+	 * the files contain the hooked section.
+	 *
+	 * These notifications are only delivered to listeners registered with
+	 * IGameConfigManager::AddUserGameConfigHook().
+	 */
+	class ITextListener_GameConfig : public ITextListener_SMC
+	{
+	public:
+		/**
+		 * @brief Called before a game config starts being (re)parsed.
+		 *
+		 * Any state read from a previous parse of the same game config is about
+		 * to be re-read, so it may be dropped here.
+		 *
+		 * @param config		Game config being parsed.
+		 * @param file			Name of the game config, as passed to
+		 *						IGameConfigManager::LoadGameConfigFile().
+		 */
+		virtual void ReadGameConf_StartFile(IGameConfig *config, const char *file)
+		{
+		}
+
+		/**
+		 * @brief Called after a game config has been parsed.
+		 *
+		 * @param config		Game config that was parsed.
+		 * @param file			Name of the game config, as passed to
+		 *						IGameConfigManager::LoadGameConfigFile().
+		 * @param success		True if the whole chain of files parsed without
+		 *						error, false otherwise.
+		 */
+		virtual void ReadGameConf_EndFile(IGameConfig *config, const char *file, bool success)
+		{
+		}
 	};
 
 	/**
@@ -164,6 +216,12 @@ namespace SourceMod
 		/**
 		 * @brief Removes a custom gamedata section hook.
 		 *
+		 * This only unregisters the section hook. Listeners added with
+		 * AddUserGameConfigHook() must be removed with RemoveUserGameConfigHook(),
+		 * which also stops the ReadGameConf_StartFile() and ReadGameConf_EndFile()
+		 * callbacks; removing one of those with this function leaves it registered
+		 * for those callbacks.
+		 *
 		 * @param sectionname	Section name to unhook.
 		 * @param listener		Listener callback.
 		 */
@@ -178,6 +236,32 @@ namespace SourceMod
 		 * @brief Does nothing.
 		 */
 		virtual void ReleaseLock() = 0;
+
+		/**
+		 * @brief Adds a custom gamedata section hook that is also told which game
+		 * config the section is read from.
+		 *
+		 * Behaves like AddUserConfigHook(), but in addition the listener receives
+		 * ReadGameConf_StartFile() and ReadGameConf_EndFile() callbacks around
+		 * every parse of a game config, so that it can scope any state it keeps
+		 * to the game config it was read from.
+		 *
+		 * Game configs that are already loaded and are not reparsed after this
+		 * call do not produce these notifications.
+		 *
+		 * @param sectionname	Section name to hook.
+		 * @param listener		Listener callback.
+		 */
+		virtual void AddUserGameConfigHook(const char *sectionname, ITextListener_GameConfig *listener) =0;
+
+		/**
+		 * @brief Removes a listener added with AddUserGameConfigHook().
+		 *
+		 * All section hooks registered for the listener are removed as well.
+		 *
+		 * @param listener		Listener callback.
+		 */
+		virtual void RemoveUserGameConfigHook(ITextListener_GameConfig *listener) =0;
 	};
 }
 

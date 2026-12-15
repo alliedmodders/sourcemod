@@ -123,7 +123,7 @@ void DHooks::SDK_OnAllLoaded()
 	{
 		g_pSDKHooks->AddEntityListener(g_pEntityListener);
 	}
-	gameconfs->AddUserConfigHook("Functions", g_pSignatures);
+	gameconfs->AddUserGameConfigHook("Functions", g_pSignatures);
 }
 
 void DHooks::SDK_OnUnload()
@@ -146,7 +146,7 @@ void DHooks::SDK_OnUnload()
 	handlesys->RemoveType(g_HookParamsHandle, myself->GetIdentity());
 	handlesys->RemoveType(g_HookReturnHandle, myself->GetIdentity());
 
-	gameconfs->RemoveUserConfigHook("Functions", g_pSignatures);
+	gameconfs->RemoveUserGameConfigHook(g_pSignatures);
 }
 
 bool DHooks::SDK_OnMetamodLoad(ISmmAPI *ismm, char *error, size_t maxlength, bool late)
