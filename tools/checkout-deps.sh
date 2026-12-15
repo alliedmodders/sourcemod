@@ -35,7 +35,7 @@ if [ `uname` = "Darwin" ]; then
 elif [ `uname` != "Linux" ] && [ -n "${COMSPEC:+1}" ]; then
   iswin=1
   archive_ext=zip
-  decomp=unzip
+  decomp="powershell -Command Expand-Archive -DestinationPath . -Path"
 fi
 
 if [ ! -d "sourcemod" ]; then
