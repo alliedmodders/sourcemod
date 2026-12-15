@@ -36,10 +36,12 @@
 #include "variable.hpp"
 
 #include "ITextParsers.h"
+#include "IGameConfigs.h"
+#include "sm_hashmap.h"
 
 #include <string>
 #include <vector>
-#include <unordered_map>
+#include <map>
 
 namespace dhooks {
 
@@ -102,15 +104,18 @@ public:
 	sp::ThisPointerType thisType;
 };
 
-class SignatureGameConfig : public SourceMod::ITextListener_SMC {
+class SignatureGameConfig : public SourceMod::ITextListener_GameConfig {
 public:
-	SignatureWrapper* GetFunctionSignature(const char *function);
+	SignatureWrapper* GetFunctionSignature(class SourceMod::IGameConfig*, const char *function);
 public:
 	//ITextListener_SMC
 	virtual SourceMod::SMCResult ReadSMC_NewSection(const SourceMod::SMCStates* states, const char* name) override;
 	virtual SourceMod::SMCResult ReadSMC_KeyValue(const SourceMod::SMCStates* states, const char* key, const char* value) override;
 	virtual SourceMod::SMCResult ReadSMC_LeavingSection(const SourceMod::SMCStates* states) override;
 	virtual void ReadSMC_ParseStart() override;
+	//ITextListener_GameConfig
+	void ReadGameConf_StartFile(class SourceMod::IGameConfig *config, const char *file) override;
+	void ReadGameConf_EndFile(class SourceMod::IGameConfig *config, const char *file, bool success) override;
 
 private:
 	sp::ReturnType GetReturnTypeFromString(const char* str);
@@ -118,7 +123,15 @@ private:
 	sp::DHookRegister GetCustomRegisterFromString(const char* str);
 
 private:
-	std::unordered_map<std::string, SignatureWrapper*> signatures_;
+	using SignatureMap = SourceMod::StringHashMap<SignatureWrapper *>;
+	// Definitions are scoped to the game config they were read from; a config is
+	// a chain of files, so this still merges e.g. a "#default" section with the
+	// game specific sections that override it.
+	SignatureMap &CurrentSignatures();
+	void ClearSignatures(const std::string &file);
+
+	std::map<std::string, SignatureMap> signatures_;
+	std::vector<std::string> file_stack_;
 };
 
 }

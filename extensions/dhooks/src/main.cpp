@@ -23,7 +23,7 @@ class ExtensionBridge : public SDKExtension, public SourceMod::IPluginsListener 
 		sharesys->AddNatives(myself, gNatives.data());
 		sharesys->AddDependency(myself, "sdktools.ext", true, true);
 
-		dhooks::globals::gameconfs->AddUserConfigHook("Functions", &dhooks::globals::dhooks_config);
+		dhooks::globals::gameconfs->AddUserGameConfigHook("Functions", &dhooks::globals::dhooks_config);
 		plsys->AddPluginsListener(this);
 
 		g_pShareSys->RegisterLibrary(myself, "dhooks");
@@ -31,6 +31,7 @@ class ExtensionBridge : public SDKExtension, public SourceMod::IPluginsListener 
 	}
 
 	virtual void SDK_OnUnload() override {
+		dhooks::globals::gameconfs->RemoveUserGameConfigHook(&dhooks::globals::dhooks_config);
 		plsys->RemovePluginsListener(this);
 
 		if (dhooks::globals::sdkhooks) {

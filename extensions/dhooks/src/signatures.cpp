@@ -53,13 +53,52 @@ ParseState g_PlatformOnlyState;
 std::string g_CurrentFunctionName;
 ArgumentInfo g_CurrentArgumentInfo;
 
-SignatureWrapper* SignatureGameConfig::GetFunctionSignature(const char* function)
+SignatureWrapper* SignatureGameConfig::GetFunctionSignature(class SourceMod::IGameConfig* conf, const char* function)
 {
-	auto sig = signatures_.find(function);
-	if (sig == signatures_.end())
+	auto configs = signatures_.find(conf->GetFile());
+	if (configs == signatures_.end())
 		return nullptr;
 
-	return (*sig).second;
+	auto sig = configs->second.find(function);
+	if (!sig.found())
+		return nullptr;
+
+	return sig->value;
+}
+
+SignatureGameConfig::SignatureMap &SignatureGameConfig::CurrentSignatures()
+{
+	// Only reached from section callbacks, which are always preceded by
+	// ReadGameConf_StartFile().
+	assert(!file_stack_.empty());
+	return signatures_[file_stack_.back()];
+}
+
+void SignatureGameConfig::ClearSignatures(const std::string &file)
+{
+	auto configs = signatures_.find(file);
+	if (configs == signatures_.end())
+		return;
+
+	for (auto iter = configs->second.iter(); !iter.empty(); iter.next())
+		delete iter->value;
+
+	configs->second.clear();
+}
+
+void SignatureGameConfig::ReadGameConf_StartFile(class SourceMod::IGameConfig *config, const char *file)
+{
+	// Function definitions in a config that isn't being parsed right now are
+	// still valid - the config is being reparsed from scratch, so drop what we
+	// read from it last time along with the wrappers themselves.
+	file_stack_.emplace_back(file);
+	ClearSignatures(file_stack_.back());
+}
+
+void SignatureGameConfig::ReadGameConf_EndFile(class SourceMod::IGameConfig *config, const char *file, bool success)
+{
+	if (!file_stack_.empty())
+		file_stack_.pop_back();
 }
 
 /**
@@ -127,9 +166,10 @@ SourceMod::SMCResult SignatureGameConfig::ReadSMC_NewSection(const SourceMod::SM
 
 	switch (g_ParseState) {
 		case ParseState::Root: {
-			auto sig = signatures_.find(name);
-			if (sig != signatures_.end())
-				g_CurrentSignature = (*sig).second;
+			auto &sigs = CurrentSignatures();
+			auto sig = sigs.find(name);
+			if (sig.found())
+				g_CurrentSignature = sig->value;
 			else
 				g_CurrentSignature = new SignatureWrapper();
 			g_CurrentFunctionName = name;
@@ -402,7 +442,7 @@ SourceMod::SMCResult SignatureGameConfig::ReadSMC_LeavingSection(const SourceMod
 		}
 
 		// Save this function signature in our cache.
-		signatures_[g_CurrentFunctionName] = g_CurrentSignature;
+		CurrentSignatures().replace(g_CurrentFunctionName.c_str(), g_CurrentSignature);
 		g_CurrentFunctionName = "";
 		g_CurrentSignature = nullptr;
 		break;
