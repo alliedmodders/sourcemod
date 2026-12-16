@@ -37,7 +37,7 @@
 			{
 				"windows"	"24"
 				"windows64"	"29"
-				"linux"		"23"
+				"linux"		"35"
 				"linux64"	"8"
 			}
 			//Offset into CheckWinLimit to find CT team score offset from gamerules. For windows this is an offset into CCSGameRules::Think
@@ -45,7 +45,7 @@
 			{
 				"windows"	"274"
 				"windows64"	"309"
-				"linux"		"27"
+				"linux"		"40"
 				"linux64"	"37"
 			}
 			//Offset into CheckWinLimit to find T team score offset from gamerules. For windows this is an offset into CCSGameRules::Think
@@ -53,7 +53,7 @@
 			{
 				"windows"	"395"
 				"windows64"	"454"
-				"linux"		"38"
+				"linux"		"51"
 				"linux64"	"57"
 			}
 		}
