@@ -323,6 +323,9 @@ class SMConfig(object):
             '-Wno-tautological-overlap-compare',
         ]
 
+    if cxx.version >= 'clang-20.0':
+        cxx.cflags += ['-Wno-nontrivial-memcall']
+
     if cxx.version >= 'clang-21.0':
         cxx.cflags += ['-Wno-uninitialized-const-pointer']
 

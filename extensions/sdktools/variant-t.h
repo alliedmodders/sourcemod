@@ -32,7 +32,15 @@
 #ifndef _INCLUDE_SOURCEMOD_EXTENSION_VARIANT_T_H_
 #define _INCLUDE_SOURCEMOD_EXTENSION_VARIANT_T_H_
 
+// The debug ehandle.h includes cbase.h while variant_t.h is being parsed,
+// which fails because CHandle is not defined yet.
+#if defined(GAME_DLL)
+#undef GAME_DLL
 #include "variant_t.h"
+#define GAME_DLL
+#else
+#include "variant_t.h"
+#endif
 
 #define SIZEOF_VARIANT_T		sizeof(variant_t)
 

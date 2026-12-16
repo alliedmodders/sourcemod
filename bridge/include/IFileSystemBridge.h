@@ -27,6 +27,9 @@
 #ifndef _INCLUDE_SOURCEMOD_BRIDGE_IFILESYSTEM_H_
 #define _INCLUDE_SOURCEMOD_BRIDGE_IFILESYSTEM_H_
 
+// Some SDKs define a debug-only AsyncRead macro that collides with this interface.
+#undef AsyncRead
+
 typedef void * FileHandle_t;
 typedef int FileFindHandle_t; 
 
