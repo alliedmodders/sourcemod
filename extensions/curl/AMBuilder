@@ -1,6 +1,11 @@
 # vim: set sts=2 ts=8 sw=2 tw=99 et ft=python : 
 import os
 
+# Work around libcurl's strchr use against newer glibc headers.
+for cxx in builder.targets:
+  if cxx.family == 'clang':
+    cxx.cflags += ['-Wno-incompatible-pointer-types-discards-qualifiers']
+
 libcurl = builder.Build('curl-src/lib/AMBuilder')
 for cxx in builder.targets:
   binary = SM.ExtLibrary(builder, cxx, 'webternet.ext')
