@@ -96,7 +96,8 @@ for cxx in builder.targets:
     'FrameIterator.cpp',
     'DatabaseConfBuilder.cpp',
     'LumpManager.cpp',
-    'smn_entitylump.cpp'
+    'smn_entitylump.cpp',
+    'SymbolsWarden.cpp'
   ]
 
   SM.binaries += [builder.Add(binary)]

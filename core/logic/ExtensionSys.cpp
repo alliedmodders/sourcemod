@@ -38,10 +38,12 @@
 #include <ISourceMod.h>
 #include "common_logic.h"
 #include "PluginSys.h"
+#include "SymbolsWarden.h"
 #include <am-utility.h>
 #include <am-string.h>
 #include <bridge/include/CoreProvider.h>
 #include <bridge/include/ILogger.h>
+#include <filesystem>
 
 CExtensionManager g_Extensions;
 IdentityType_t g_ExtType;
@@ -160,6 +162,27 @@ bool CRemoteExtension::Load(char *error, size_t maxlength)
 
 bool CLocalExtension::Load(char *error, size_t maxlength)
 {
+	std::error_code ec = {};
+	if (!std::filesystem::exists(m_Path, ec)) {
+		if (ec) {
+			ke::SafeSprintf(error, maxlength,
+				"Cannot load extension.\nError: \"%s\".",
+				ec.message().c_str());
+		} else {
+			ke::SafeSprintf(error, maxlength,
+				"Cannot load extension.\nFile \"%s\" does not exist.",
+				m_Path.c_str());
+		}
+		return false;
+	}
+
+	char module_error[256] = {};
+	if (g_SymWarden->IsModulePolluting(m_Path, module_error, sizeof(module_error)))
+	{
+		ke::SafeSprintf(error, maxlength, "Refusing to load extension. (%s)", module_error);
+		return false;
+	}
+
 	m_pLib = libsys->OpenLibrary(m_Path.c_str(), error, maxlength);
 
 	if (m_pLib == NULL)
