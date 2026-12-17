@@ -36,6 +36,7 @@
 #include <sstream>
 #include <list>
 #include "common_logic.h"
+#include "ExtensionSys.h"
 #include "Logger.h"
 
 #include <ISourceMod.h>
@@ -774,6 +775,11 @@ static cell_t GetExtensionFileStatus(IPluginContext *pContext, const cell_t *par
 {
 	char *str;
 	pContext->LocalToString(params[1], &str);
+
+	if (g_Extensions.IsBuiltinExtension(str))
+	{
+		return 1;
+	}
 
 	IExtension *pExtension = extsys->FindExtensionByFile(str);
 	

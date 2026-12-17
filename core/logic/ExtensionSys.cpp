@@ -160,6 +160,12 @@ bool CRemoteExtension::Load(char *error, size_t maxlength)
 
 bool CLocalExtension::Load(char *error, size_t maxlength)
 {
+	if (g_Extensions.IsBuiltinExtension(m_File.c_str()))
+	{
+		ke::SafeSprintf(error, maxlength, "This extension is now builtin and %s is no longer needed", m_File.c_str());
+		return false;
+	}
+
 	m_pLib = libsys->OpenLibrary(m_Path.c_str(), error, maxlength);
 
 	if (m_pLib == NULL)
@@ -541,6 +547,16 @@ void CExtensionManager::TryAutoload()
 	}
 }
 
+bool CExtensionManager::IsBuiltinExtension(const char *file)
+{
+	if (!file)
+		return false;
+
+	char lookup[PLATFORM_MAX_PATH];
+	libsys->GetFileFromPath(lookup, sizeof(lookup), file);
+	return m_BuiltinExtensions.find(lookup) != m_BuiltinExtensions.end();
+}
+
 IExtension *CExtensionManager::LoadAutoExtension(const char *path, bool bErrorOnMissing)
 {
 	/* Remove platform extension if it's there. Compat hack. */
@@ -561,6 +577,12 @@ IExtension *CExtensionManager::LoadAutoExtension(const char *path, bool bErrorOn
 
 	char error[256];
 	CExtension *p = new CLocalExtension(path, bErrorOnMissing);
+
+	if (IsBuiltinExtension(path) && !libsys->IsPathFile(p->GetPath()))
+	{
+		delete p;
+		return NULL;
+	}
 
 	/* We put us in the list beforehand so extensions that check for each other
 	 * won't recursively load each other.
