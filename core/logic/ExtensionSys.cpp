@@ -1269,6 +1269,7 @@ CExtension *CExtensionManager::GetExtensionFromIdent(IdentityToken_t *ptr)
 
 CExtensionManager::CExtensionManager()
 {
+	m_BuiltinExtensions = {"regex.ext"};
 }
 
 CExtensionManager::~CExtensionManager()

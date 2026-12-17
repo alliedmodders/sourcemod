@@ -99,4 +99,7 @@ for cxx in builder.targets:
     'smn_entitylump.cpp'
   ]
 
+  builder.Build([
+    'regex/AMBuilder',
+  ], { 'binary': binary })
   SM.binaries += [builder.Add(binary)]
