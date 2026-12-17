@@ -14,25 +14,25 @@ for cxx in builder.targets:
   arch = binary.compiler.target.arch
   if binary.compiler.target.platform == 'linux':
     if arch == 'x86':
-      path = os.path.join(builder.sourcePath, 'extensions', 'regex', 'lib_linux', 'libpcre.a')
+      path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_linux', 'libpcre.a')
     elif arch == 'x86_64':
-      path = os.path.join(builder.sourcePath, 'extensions', 'regex', 'lib_linux64', 'libpcre.a')
+      path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_linux64', 'libpcre.a')
   elif binary.compiler.target.platform == 'windows':
     if arch == 'x86':
-      path = os.path.join(builder.sourcePath, 'extensions', 'regex', 'lib_win', 'pcre.lib')
+      path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_win', 'pcre.lib')
     elif arch == 'x86_64':
-      path = os.path.join(builder.sourcePath, 'extensions', 'regex', 'lib_win64', 'pcre.lib')
+      path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_win64', 'pcre.lib')
   elif binary.compiler.target.platform == 'mac':
     if arch == 'x86':
-      path = os.path.join(builder.sourcePath, 'extensions', 'regex', 'lib_darwin', 'libpcre.a')
+      path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_darwin', 'libpcre.a')
     elif arch == 'x86_64':
-      path = os.path.join(builder.sourcePath, 'extensions', 'regex', 'lib_darwin64', 'libpcre.a')
+      path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_darwin64', 'libpcre.a')
   binary.compiler.postlink += [path]
 
   binary.sources += [
     'extension.cpp',
     'CRegEx.cpp',
-    '../../public/smsdk_ext.cpp'
+    '../../../public/smsdk_ext.cpp'
   ]
 
   SM.extensions += [builder.Add(binary)]
