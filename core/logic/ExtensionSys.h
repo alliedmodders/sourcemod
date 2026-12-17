@@ -35,6 +35,7 @@
 #include <IExtensionSys.h>
 #include <ILibrarySys.h>
 #include <list>
+#include <set>
 #include <string>
 #include "common_logic.h"
 #include <IPluginSys.h>
@@ -160,6 +161,7 @@ public: //IExtensionManager
 		const char *filename,
 		char *error,
 		size_t maxlength);
+	bool IsBuiltinExtension(const char *file);
 public: //IPluginsListener
 	void OnPluginDestroyed(IPlugin *plugin);
 public: //IRootConsoleCommand
@@ -190,6 +192,7 @@ public:
 private:
 	CExtension *FindByOrder(unsigned int num);
 private:
+	std::set<std::string> m_BuiltinExtensions;
 	std::list<CExtension *> m_Libs;
 };
 

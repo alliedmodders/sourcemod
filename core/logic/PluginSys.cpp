@@ -1342,6 +1342,9 @@ bool CPluginManager::RequireExtensions(CPlugin *pPlugin)
 		if (ext.required) {
 			char path[PLATFORM_MAX_PATH];
 			libsys->PathFormat(path, PLATFORM_MAX_PATH, "%s", ext.file.c_str());
+			if (g_Extensions.IsBuiltinExtension(path))
+				return true;
+
 			IExtension *pExt = g_Extensions.FindExtensionByFile(path);
 			if (!pExt)
 				pExt = g_Extensions.FindExtensionByName(ext.name.c_str());
