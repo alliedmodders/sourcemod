@@ -29,50 +29,36 @@
  * Version: $Id$
  */
 
-#include <sourcemod_version.h>
 #include "extension.h"
-#include <sh_string.h>
+#include "common_logic.h"
+#include "NativeOwner.h"
+#include <am-string.h>
 #include "pcre.h"
 #include "posix_map.h"
 #include "CRegEx.h"
-using namespace SourceHook;
 
 /**
  * @file extension.cpp
  * @brief Implement Regex extension code here.
  */
 
-RegexExtension g_RegexExtension;		/**< Global singleton for extension's main interface */
-
-SMEXT_LINK(&g_RegexExtension);
-
 RegexHandler g_RegexHandler;
-HandleType_t g_RegexHandle=0;
+HandleType_t g_RegexHandle = 0;
 
-
-
-bool RegexExtension::SDK_OnLoad(char *error, size_t err_max, bool late)
+class RegexCore : public SMGlobalClass
 {
-	g_pShareSys->AddNatives(myself,regex_natives);
-	g_RegexHandle = g_pHandleSys->CreateType("Regex", &g_RegexHandler, 0, NULL, NULL, myself->GetIdentity(), NULL);
-	return true;
-}
+public:
+	void OnSourceModAllInitialized() override
+	{
+		g_RegexHandle = handlesys->CreateType("Regex", &g_RegexHandler, 0, NULL, NULL, g_pCoreIdent, NULL);
+		g_CoreNatives.AddNatives(regex_natives);
+	}
 
-void RegexExtension::SDK_OnUnload()
-{
-	g_pHandleSys->RemoveType(g_RegexHandle, myself->GetIdentity());
-
-}
-
-const char *RegexExtension::GetExtensionVerString()
-{
-	return SOURCEMOD_VERSION;
-}
-
-const char *RegexExtension::GetExtensionDateString()
-{
-	return SOURCEMOD_BUILD_TIME;
-}
+	void OnSourceModShutdown() override
+	{
+		handlesys->RemoveType(g_RegexHandle, g_pCoreIdent);
+	}
+} s_RegexCore;
 
 static cell_t CompileRegex(IPluginContext *pCtx, const cell_t *params)
 {
@@ -94,7 +80,7 @@ static cell_t CompileRegex(IPluginContext *pCtx, const cell_t *params)
 	}
 
 	HandleError error = HandleError_None;
-	Handle_t regexHandle = g_pHandleSys->CreateHandle(g_RegexHandle, (void*)x, pCtx->GetIdentity(), myself->GetIdentity(), &error);
+	Handle_t regexHandle = handlesys->CreateHandle(g_RegexHandle, (void*)x, pCtx->GetIdentity(), g_pCoreIdent, &error);
 	if (!regexHandle || error != HandleError_None)
 	{
 		delete x;
@@ -112,10 +98,10 @@ static cell_t MatchRegex(IPluginContext *pCtx, const cell_t *params)
 	HandleError err;
 	HandleSecurity sec;
 	sec.pOwner = NULL;
-	sec.pIdentity = myself->GetIdentity();
+	sec.pIdentity = g_pCoreIdent;
 
 	RegEx *x;
-	if ((err=g_pHandleSys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
+	if ((err=handlesys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
 	{
 		return pCtx->ThrowNativeError("Invalid regex handle %x (error %d)", hndl, err);
 	}
@@ -167,11 +153,11 @@ static cell_t MatchRegexAll(IPluginContext *pCtx, const cell_t *params)
 	HandleError err;
 	HandleSecurity sec;
 	sec.pOwner = NULL;
-	sec.pIdentity = myself->GetIdentity();
+	sec.pIdentity = g_pCoreIdent;
 
 	RegEx *x;
 
-	if ((err = g_pHandleSys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
+	if ((err = handlesys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
 	{
 		return pCtx->ThrowNativeError("Invalid regex handle %x (error %d)", hndl, err);
 	}
@@ -220,13 +206,13 @@ static cell_t GetRegexSubString(IPluginContext *pCtx, const cell_t *params)
 	HandleError err;
 	HandleSecurity sec;
 	sec.pOwner=NULL;
-	sec.pIdentity=myself->GetIdentity();
+	sec.pIdentity=g_pCoreIdent;
 
 	int match = 0;
 
 	RegEx *x;
 
-	if ((err=g_pHandleSys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
+	if ((err=handlesys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
 	{
 		return pCtx->ThrowNativeError("Invalid regex handle %x (error %d)", hndl, err);
 	}
@@ -257,11 +243,11 @@ static cell_t GetRegexMatchCount(IPluginContext *pCtx, const cell_t *params)
 	HandleError err;
 	HandleSecurity sec;
 	sec.pOwner = NULL;
-	sec.pIdentity = myself->GetIdentity();
+	sec.pIdentity = g_pCoreIdent;
 
 	RegEx *x;
 
-	if ((err = g_pHandleSys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
+	if ((err = handlesys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
 	{
 		return pCtx->ThrowNativeError("Invalid regex handle %x (error %d)", hndl, err);
 	}
@@ -280,11 +266,11 @@ static cell_t GetRegexCaptureCount(IPluginContext *pCtx, const cell_t *params)
 	HandleError err;
 	HandleSecurity sec;
 	sec.pOwner = NULL;
-	sec.pIdentity = myself->GetIdentity();
+	sec.pIdentity = g_pCoreIdent;
 
 	RegEx *x;
 
-	if ((err = g_pHandleSys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
+	if ((err = handlesys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
 	{
 		return pCtx->ThrowNativeError("Invalid regex handle %x (error %d)", hndl, err);
 	}
@@ -306,11 +292,11 @@ static cell_t GetRegexOffset(IPluginContext *pCtx, const cell_t *params)
 	HandleError err;
 	HandleSecurity sec;
 	sec.pOwner = NULL;
-	sec.pIdentity = myself->GetIdentity();
+	sec.pIdentity = g_pCoreIdent;
 
 	RegEx *x;
 
-	if ((err = g_pHandleSys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
+	if ((err = handlesys->ReadHandle(hndl, g_RegexHandle, &sec, (void **)&x)) != HandleError_None)
 	{
 		return pCtx->ThrowNativeError("Invalid regex handle %x (error %d)", hndl, err);
 	}
