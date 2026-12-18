@@ -6,7 +6,6 @@ module.compiler.cxxincludes += [
   builder.currentSourcePath,
 ]
 
-libpcre2 = builder.Build('AMBuild.pcre2')
 module.compiler.sourcedeps += [libpcre2['header']]
 module.compiler.includes += [os.path.dirname(os.path.join(builder.buildPath, libpcre2['header'].path))]
 module.compiler.defines += ['PCRE2_STATIC', 'PCRE2_CODE_UNIT_WIDTH=8']

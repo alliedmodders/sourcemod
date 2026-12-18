@@ -1,6 +1,8 @@
 # vim: set sts=2 ts=8 sw=2 tw=99 et ft=python:
 import os
 
+libpcre2 = builder.Build('regex/AMBuild.pcre2')
+
 for cxx in builder.targets:
   binary = SM.Library(builder, cxx, 'sourcemod.logic')
   binary.compiler.cxxincludes += [
@@ -101,5 +103,5 @@ for cxx in builder.targets:
 
   builder.Build([
     'regex/AMBuilder',
-  ], { 'binary': binary })
+  ], { 'binary': binary, 'libpcre2': libpcre2 })
   SM.binaries += [builder.Add(binary)]
