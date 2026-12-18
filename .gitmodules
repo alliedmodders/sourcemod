@@ -16,3 +16,6 @@
 	path = third_party/curl
 	url = https://github.com/alliedmodders/curl
 	shallow = true
+[submodule "core/logic/regex/pcre2"]
+	path = core/logic/regex/pcre2
+	url = https://github.com/PCRE2Project/pcre2
