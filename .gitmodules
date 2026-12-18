@@ -12,3 +12,6 @@
 [submodule "public/safetyhook"]
 	path = public/safetyhook
 	url = https://github.com/alliedmodders/safetyhook
+[submodule "core/logic/regex/pcre2"]
+	path = core/logic/regex/pcre2
+	url = https://github.com/PCRE2Project/pcre2
