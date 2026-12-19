@@ -386,25 +386,17 @@ bool CollisionRulesChanged(CBaseEntity *pEntity)
 #endif
 	// Retrieve m_hOwnerEntity
 	CBaseHandle *hndl = (CBaseHandle *)((uint8_t *)pEntity + offsethOwnerEntity);
-	CBaseEntity *oldOwner = gamehelpers->ReferenceToEntity(hndl->GetEntryIndex());
-	// An invalid handle indexes the last entity slot, and a stale one may index a reused slot
-	if (oldOwner && *hndl != reinterpret_cast<IHandleEntity *>(oldOwner)->GetRefEHandle())
-	{
-		oldOwner = nullptr;
-	}
 
-	// Now change the owner to something else, so we fall through the if statement
-	// when calling CBaseEntity::SetOwnerEntity and only end up calling CBaseEntity::CollisionRulesChanged
-	if (oldOwner)
-	{
-		hndl->Set(nullptr);
-	}
-	else
-	{
-		hndl->Set((IHandleEntity *)pEntity);
-	}
+	CBaseHandle oldHndl = *hndl;
+	// Force the handle to be invalid, so that m_hOwnerEntity.Get() returns nullptr
+	hndl->Term();
 
-	(reinterpret_cast<VEmptyClass*>(pEntity)->*u.mfpnew)(oldOwner);
+	// Call CBaseEntity::SetOwnerEntity with the entity itself as its owner
+	(reinterpret_cast<VEmptyClass*>(pEntity)->*u.mfpnew)(pEntity);
+
+	// Then revert back the handle to whatever value it previously had
+	*hndl = oldHndl;
+
 	return true;
 }
 
