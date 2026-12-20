@@ -457,7 +457,7 @@ static cell_t GameRules_SetPropEnt(IPluginContext *pContext, const cell_t *param
 
 		if (!pOther)
 		{
-			return pContext->ThrowNativeError("Entity %d (%d) is invalid", gamehelpers->ReferenceToIndex(params[4]), params[4]);
+			return pContext->ThrowNativeError("Entity %d (%d) is invalid", gamehelpers->ReferenceToIndex(params[2]), params[2]);
 		}
 
 		IHandleEntity *pHandleEnt = (IHandleEntity *)pOther;
@@ -658,6 +658,279 @@ static cell_t GameRules_SetPropString(IPluginContext *pContext, const cell_t *pa
 	return len;
 }
 
+static cell_t GameRules_GetData(IPluginContext *pContext, const cell_t *params)
+{
+	void *pGameRules = GameRules();
+	
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+
+	int offset = params[1];
+	if (offset <= 0 || offset > 32768)
+		return pContext->ThrowNativeError("Offset %d is invalid", offset);
+
+	switch (params[2])
+	{
+	case 4:
+		return *(int *)((uint8_t *)pGameRules + offset);
+	case 2:
+		return *(short *)((uint8_t *)pGameRules + offset);
+	case 1:
+		return *((uint8_t *)pGameRules + offset);
+	default:
+		return pContext->ThrowNativeError("Integer size %d is invalid", params[2]);
+	}
+}
+
+static cell_t GameRules_SetData(IPluginContext *pContext, const cell_t *params)
+{
+	void *pGameRules = GameRules();
+
+	CBaseEntity *pProxy = NULL;
+	if ((pProxy = GetGameRulesProxyEnt()) == NULL)
+		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity");
+	
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed");
+	
+	int offset = params[1];
+	if (offset <= 0 || offset > 32768)
+		return pContext->ThrowNativeError("Offset %d is invalid", offset);
+
+	switch (params[3])
+	{
+	case 4:
+		{
+			*(int *)((uint8_t *)pGameRules + offset) = params[2];
+			break;
+		}
+	case 2:
+		{
+			*(short *)((uint8_t *)pGameRules + offset) = params[2];
+			break;
+		}
+	case 1:
+		{
+			*((uint8_t *)pGameRules + offset) = params[2];
+			break;
+		}
+	default:
+		return pContext->ThrowNativeError("Integer size %d is invalid", params[3]);
+	}
+	
+	edict_t *proxyEdict = gamehelpers->EdictOfIndex(gamehelpers->EntityToBCompatRef(pProxy));
+	if (params[4] && (proxyEdict != NULL))
+		gamehelpers->SetEdictStateChanged(proxyEdict, offset);
+
+	return 1;
+}
+
+static cell_t GameRules_GetDataFloat(IPluginContext *pContext, const cell_t *params)
+{
+	void *pGameRules = GameRules();
+
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+
+	int offset = params[1];
+	if (offset <= 0 || offset > 32768)
+		return pContext->ThrowNativeError("Offset %d is invalid", offset);
+
+	float val = *(float *)((intptr_t)pGameRules + offset);
+
+	return sp_ftoc(val);
+}
+
+static cell_t GameRules_SetDataFloat(IPluginContext *pContext, const cell_t *params)
+{
+	void *pGameRules = GameRules();
+
+	CBaseEntity *pProxy = NULL;
+	if ((pProxy = GetGameRulesProxyEnt()) == NULL)
+		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity.");
+	
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+	
+	int offset = params[1];
+	if (offset <= 0 || offset > 32768)
+		return pContext->ThrowNativeError("Offset %d is invalid", offset);
+
+	float newVal = sp_ctof(params[2]);
+
+	*(float *)((intptr_t)pGameRules + offset) = newVal;
+
+	edict_t *proxyEdict = gamehelpers->EdictOfIndex(gamehelpers->EntityToBCompatRef(pProxy));
+	if (params[3] && (proxyEdict != NULL))
+		gamehelpers->SetEdictStateChanged(proxyEdict, offset);
+
+	return 0;
+}
+
+static cell_t GameRules_GetDataEnt(IPluginContext *pContext, const cell_t *params)
+{
+	void *pGameRules = GameRules();
+
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+
+	int offset = params[1];
+	if (offset <= 0 || offset > 32768)
+		return pContext->ThrowNativeError("Offset %d is invalid", offset);
+
+	CBaseHandle &hndl = *(CBaseHandle *)((intptr_t)pGameRules + offset);
+	CBaseEntity *pEntity = gamehelpers->ReferenceToEntity(hndl.GetEntryIndex());
+
+	if (!pEntity || ((IServerEntity *)pEntity)->GetRefEHandle() != hndl)
+	{
+		return -1;
+	}
+
+	return gamehelpers->EntityToBCompatRef(pEntity);
+}
+
+static cell_t GameRules_SetDataEnt(IPluginContext *pContext, const cell_t *params)
+{
+	void *pGameRules = GameRules();
+
+	CBaseEntity *pProxy = NULL;
+	if ((pProxy = GetGameRulesProxyEnt()) == NULL)
+		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity.");
+	
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+	
+	int offset = params[1];
+	if (offset <= 0 || offset > 32768)
+		return pContext->ThrowNativeError("Offset %d is invalid", offset);
+
+	CBaseHandle &hndl = *(CBaseHandle *)((intptr_t)pGameRules + offset);
+	CBaseEntity *pOther;
+
+	if (params[2] == -1)
+	{
+		hndl.Set(NULL);
+	}
+	else
+	{
+		pOther = gamehelpers->ReferenceToEntity(params[2]);
+
+		if (!pOther)
+		{
+			return pContext->ThrowNativeError("Entity %d (%d) is invalid", gamehelpers->ReferenceToIndex(params[2]), params[2]);
+		}
+
+		IHandleEntity *pHandleEnt = (IHandleEntity *)pOther;
+		hndl.Set(pHandleEnt);
+	}
+
+	edict_t *proxyEdict = gamehelpers->EdictOfIndex(gamehelpers->EntityToBCompatRef(pProxy));
+	if (params[3] && (proxyEdict != NULL))
+		gamehelpers->SetEdictStateChanged(proxyEdict, offset);
+
+	return 0;
+}
+
+static cell_t GameRules_GetDataVector(IPluginContext *pContext, const cell_t *params)
+{
+	void *pGameRules = GameRules();
+
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+
+	int offset = params[1];
+	if (offset <= 0 || offset > 32768)
+		return pContext->ThrowNativeError("Offset %d is invalid", offset);
+
+	Vector *v = (Vector *)((intptr_t)pGameRules + offset);
+
+	cell_t *vec;
+	pContext->LocalToPhysAddr(params[2], &vec);
+
+	vec[0] = sp_ftoc(v->x);
+	vec[1] = sp_ftoc(v->y);
+	vec[2] = sp_ftoc(v->z);
+
+	return 1;
+}
+
+static cell_t GameRules_SetDataVector(IPluginContext *pContext, const cell_t *params)
+{
+	void *pGameRules = GameRules();
+
+	CBaseEntity *pProxy = NULL;
+	if ((pProxy = GetGameRulesProxyEnt()) == NULL)
+		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity.");
+	
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+	
+	int offset = params[1];
+	if (offset <= 0 || offset > 32768)
+		return pContext->ThrowNativeError("Offset %d is invalid", offset);
+
+	Vector *v = (Vector *)((intptr_t)pGameRules + offset);
+
+	cell_t *vec;
+	pContext->LocalToPhysAddr(params[2], &vec);
+
+	v->x = sp_ctof(vec[0]);
+	v->y = sp_ctof(vec[1]);
+	v->z = sp_ctof(vec[2]);
+
+	edict_t *proxyEdict = gamehelpers->EdictOfIndex(gamehelpers->EntityToBCompatRef(pProxy));
+	if (params[3] && (proxyEdict != NULL))
+		gamehelpers->SetEdictStateChanged(proxyEdict, offset);
+
+	return 1;
+}
+
+static cell_t GameRules_GetDataString(IPluginContext *pContext, const cell_t *params)
+{
+	void *pGameRules = GameRules();
+
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+
+	int offset = params[1];
+	if (offset <= 0 || offset > 32768)
+		return pContext->ThrowNativeError("Offset %d is invalid", offset);
+
+	size_t len;
+	char *src = (char *)((uint8_t *)pGameRules + offset);
+	pContext->StringToLocalUTF8(params[2], params[3], src, &len);
+	
+	return len;
+}
+
+static cell_t GameRules_SetDataString(IPluginContext *pContext, const cell_t *params)
+{
+	void *pGameRules = GameRules();
+
+	CBaseEntity *pProxy = NULL;
+	if ((pProxy = GetGameRulesProxyEnt()) == NULL)
+		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity.");
+	
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+
+	int offset = params[1];
+	if (offset <= 0 || offset > 32768)
+		return pContext->ThrowNativeError("Offset %d is invalid", offset);
+
+	char *src;
+	char *dest = (char *)((uint8_t *)pGameRules + offset);
+	
+	pContext->LocalToString(params[2], &src);
+	size_t len = ke::SafeStrcpy(dest, params[3], src);
+
+	edict_t *proxyEdict = gamehelpers->EdictOfIndex(gamehelpers->EntityToBCompatRef(pProxy));
+	if (params[4] && (proxyEdict != NULL))
+		gamehelpers->SetEdictStateChanged(proxyEdict, offset);
+
+	return len;
+}
+
 sp_nativeinfo_t g_GameRulesNatives[] = 
 {
 	{"GameRules_GetProp",			GameRules_GetProp},
@@ -670,6 +943,15 @@ sp_nativeinfo_t g_GameRulesNatives[] =
 	{"GameRules_SetPropVector",		GameRules_SetPropVector},
 	{"GameRules_GetPropString",		GameRules_GetPropString},
 	{"GameRules_SetPropString",		GameRules_SetPropString},
+	{"GameRules_GetData",			GameRules_GetData},
+	{"GameRules_SetData",			GameRules_SetData},
+	{"GameRules_GetDataFloat",		GameRules_GetDataFloat},
+	{"GameRules_SetDataFloat",		GameRules_SetDataFloat},
+	{"GameRules_GetDataEnt",		GameRules_GetDataEnt},
+	{"GameRules_SetDataEnt",		GameRules_SetDataEnt},
+	{"GameRules_GetDataVector",		GameRules_GetDataVector},
+	{"GameRules_SetDataVector",		GameRules_SetDataVector},
+	{"GameRules_GetDataString",		GameRules_GetDataString},
+	{"GameRules_SetDataString",		GameRules_SetDataString},
 	{NULL,							NULL},
 };
-

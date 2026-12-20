@@ -197,3 +197,127 @@ stock RoundState GameRules_GetRoundState()
 {
 	return view_as<RoundState>(GameRules_GetProp("m_iRoundState"));
 }
+
+/**
+ * Peeks into the gamerules object data and retrieves the integer value at
+ * the given offset.
+ *
+ * @param offset        Offset to use.
+ * @param size          Number of bytes to read (valid values are 1, 2, or 4).
+ * @return              Value at the given memory location.
+ * @error               Offset out of reasonable bounds, or invalid size.
+ */
+native int GameRules_GetData(int offset, int size=4);
+
+/**
+ * Peeks into the gamerules object data and sets the integer value at the
+ * given offset.
+ *
+ * @param offset        Offset to use.
+ * @param value         Value to set.
+ * @param size          Number of bytes to write (valid values are 1, 2, or 4).
+ * @param changeState   If true, change will be sent over the network.
+ * @error               Offset out of reasonable bounds, or invalid size.
+ */
+native void GameRules_SetData(int offset, any value, int size=4, bool changeState=false);
+
+/**
+ * Peeks into the gamerules object data and retrieves the float value at
+ * the given offset.
+ *
+ * @param offset        Offset to use.
+ * @return              Value at the given memory location.
+ * @error               Offset out of reasonable bounds.
+ */
+native float GameRules_GetDataFloat(int offset);
+
+/**
+ * Peeks into the gamerules object data and sets the float value at the
+ * given offset.
+ *
+ * @param offset        Offset to use.
+ * @param value         Value to set.
+ * @param changeState   If true, change will be sent over the network.
+ * @error               Offset out of reasonable bounds.
+ */
+native void GameRules_SetDataFloat(int offset, float value, bool changeState=false);
+
+/**
+ * Peeks into the gamerules object data and retrieves the entity index
+ * at the given offset.
+ *
+ * Note: This will only work on offsets that are stored as "entity
+ * handles" (which usually looks like m_h* in properties). These are not
+ * SourceMod Handles, but internal Source structures.
+ *
+ * @param offset        Offset to use.
+ * @return              Entity index at the given location. If there is no entity,
+ *                      or the stored entity is invalid, then -1 is returned.
+ * @error               Offset out of reasonable bounds.
+ */
+native int GameRules_GetDataEnt(int offset);
+
+/**
+ * Peeks into the gamerules object data and sets the entity index at the
+ * given offset.
+ *
+ * Note: This will only work on offsets that are stored as "entity
+ * handles" (which usually looks like m_h* in properties). These are not
+ * SourceMod Handles, but internal Source structures.
+ *
+ * @param offset        Offset to use.
+ * @param other         Entity index to set, or -1 to clear.
+ * @param changeState   If true, change will be sent over the network.
+ * @error               Offset out of reasonable bounds, or invalid entity.
+ */
+native void GameRules_SetDataEnt(int offset, int other, bool changeState=false);
+
+/**
+ * Peeks into the gamerules object data and retrieves the vector at the
+ * given offset.
+ * @note Both a Vector and a QAngle are three floats.  This is a
+ *       convenience function and will work with both types.
+ *
+ * @param offset        Offset to use.
+ * @param vec           Vector buffer to store data in.
+ * @error               Offset out of reasonable bounds.
+ */
+native void GameRules_GetDataVector(int offset, float vec[3]);
+
+/**
+ * Peeks into the gamerules object data and sets the vector at the given
+ * offset.
+ * @note Both a Vector and a QAngle are three floats.  This is a
+ *       convenience function and will work with both types.
+ *
+ * @param offset        Offset to use.
+ * @param vec           Vector to set.
+ * @param changeState   If true, change will be sent over the network.
+ * @error               Offset out of reasonable bounds.
+ */
+native void GameRules_SetDataVector(int offset, const float vec[3], bool changeState=false);
+
+/**
+ * Peeks into the gamerules object data and retrieves the string at the
+ * given offset.
+ *
+ * @param offset        Offset to use.
+ * @param buffer        Destination string buffer.
+ * @param maxlen        Maximum length of output string buffer.
+ * @return              Number of non-null bytes written.
+ * @error               Offset out of reasonable bounds.
+ */
+native int GameRules_GetDataString(int offset, char[] buffer, int maxlen);
+
+/**
+ * Peeks into the gamerules object data and sets the string at the given
+ * offset.
+ *
+ * @param offset        Offset to use.
+ * @param buffer        String to set.
+ * @param maxlen        Maximum length of bytes to write.
+ * @param changeState   If true, change will be sent over the network.
+ * @return              Number of non-null bytes written.
+ * @error               Offset out of reasonable bounds.
+ */
+native int GameRules_SetDataString(int offset, const char[] buffer, int maxlen, bool changeState=false);
