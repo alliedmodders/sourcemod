@@ -112,7 +112,7 @@
 			"TerminateRound"
 			{
 				"library"		"server"
-				"windows"		"\x55\x8B\xEC\x83\xEC\x28\x8B\x45\x0C"
+				"windows"		"\x55\x8B\xEC\x83\xEC\x40\x8B\x45\x0C\x53"
 				"windows64"		"\x48\x8B\xC4\x55\x53\x48\x8D\x68\xA1"
 				"linux"			"@_ZN12CCSGameRules14TerminateRoundEfi"
 				"linux64"			"@_ZN12CCSGameRules14TerminateRoundEfi"
