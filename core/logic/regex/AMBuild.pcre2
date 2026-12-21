@@ -40,6 +40,10 @@ for cxx in builder.targets:
     binary.compiler.defines += ['PCRE2_STATIC']
   if builder.options.debug == '1':
     binary.compiler.defines += ['PCRE2_DEBUG']
+  if binary.compiler.like('msvc'):
+    binary.compiler.cflags += ['/std:c11']
+  if binary.compiler.like('gcc'):
+    binary.compiler.cflags += ['-std=c11']
 
   binary.sources += [
     'pcre2/src/pcre2_auto_possess.c',

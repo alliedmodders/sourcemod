@@ -10,8 +10,10 @@
 #define HAVE_SYS_TYPES_H 1
 /* #undef HAVE_UNISTD_H */
 #define HAVE_WINDOWS_H 1
+/* #undef HAVE_STDATOMIC_H */
 
 /* #undef HAVE_MEMFD_CREATE */
+/* #undef HAVE_REALPATH */
 /* #undef HAVE_SECURE_GETENV */
 /* #undef HAVE_SETRLIMIT */
 
@@ -27,11 +29,12 @@
 
 /* #undef SUPPORT_JIT */
 /* #undef SLJIT_PROT_EXECUTABLE_ALLOCATOR */
-#define SUPPORT_PCRE2GREP_JIT 1
+/* #undef SUPPORT_PCRE2GREP_JIT */
 #define SUPPORT_PCRE2GREP_CALLOUT 1
 #define SUPPORT_PCRE2GREP_CALLOUT_FORK 1
 #define SUPPORT_UNICODE 1
 /* #undef SUPPORT_VALGRIND */
+/* #undef SUPPORT_DIFF_FUZZ */
 
 /* #undef BSR_ANYCRLF */
 /* #undef EBCDIC */
@@ -39,7 +42,7 @@
 /* #undef EBCDIC_IGNORING_COMPILER */
 /* #undef NEVER_BACKSLASH_C */
 
-#define PCRE2_EXPORT            
+#define PCRE2_EXPORT
 #define LINK_SIZE               2
 #define HEAP_LIMIT              20000000
 #define MATCH_LIMIT             10000000
