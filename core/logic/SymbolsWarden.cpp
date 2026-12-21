@@ -9,6 +9,7 @@
 #include <unordered_set>
 #if defined( KE_LINUX )
 #include <dlfcn.h>
+#include <link.h>
 #include <unistd.h>
 #include <sys/wait.h>
 #include <sys/stat.h>
@@ -22,6 +23,16 @@
 #if defined( KE_LINUX )
 // This function resolves a library like LD would have if you had dlopen() (with a few catch)
 std::string resolve_library(const std::string& name) {
+    auto module = dlopen(name.c_str(), RTLD_NOLOAD);
+    if (module) {
+        auto close_module = ke::MakeScopeGuard([module]() { dlclose(module); });
+
+        struct link_map* map = nullptr;
+        if (dlinfo(module, RTLD_DI_LINKMAP, &map) == 0 && map != nullptr) {
+            return map->l_name;
+        }
+    }
+    
     std::error_code ec = {};
     std::filesystem::path exe_path = std::filesystem::canonical("/proc/self/exe", ec);
     if (ec || exe_path.empty()) {
