@@ -85,8 +85,8 @@ bool RegEx::Compile(const char *pattern, uint32_t iFlags)
 	if (re == nullptr)
 	{
 		PCRE2_UCHAR buffer[256];
-		int len = pcre2_get_error_message(mErrorCode, buffer, sizeof(buffer));
-		mError.assign(reinterpret_cast<char *>(buffer), len);
+		pcre2_get_error_message(mErrorCode, buffer, sizeof(buffer));
+		mError.assign(reinterpret_cast<char *>(buffer));
 		return false;
 	}
 
