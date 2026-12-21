@@ -711,7 +711,7 @@ static cell_t GameRules_SetData(IPluginContext *pContext, const cell_t *params)
 		}
 	case 1:
 		{
-			*(int8_t *)(uint8_t *)pGameRules + offset) = params[2];
+			*(int8_t *)((uint8_t *)pGameRules + offset) = params[2];
 			break;
 		}
 	default:
