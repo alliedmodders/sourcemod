@@ -40,7 +40,6 @@ RegEx::RegEx()
 	mErrorOffset = 0;
 	mErrorCode = 0;
 	re = nullptr;
-	mAnchored = false;
 	mFree = true;
 	subject = nullptr;
 }
@@ -53,7 +52,6 @@ void RegEx::Clear ()
 	if (re)
 		pcre2_code_free(re);
 	re = nullptr;
-	mAnchored = false;
 	mFree = true;
 	if (subject)
 		free(subject);
@@ -82,11 +80,6 @@ bool RegEx::Compile(const char *pattern, uint32_t iFlags)
 	if (!mFree)
 		Clear();
 
-	// store if we have PCRE2_ANCHORED set so we can pass them into pcre2_match later to match pcre1 behavior
-	if (iFlags & PCRE2_ANCHORED)
-	{
-		mAnchored = true;
-	}
 	re = pcre2_compile(reinterpret_cast<PCRE2_SPTR8>(pattern), PCRE2_ZERO_TERMINATED, iFlags, &mErrorCode, &mErrorOffset, nullptr);
 
 	if (re == nullptr)
@@ -118,12 +111,7 @@ int RegEx::Match(const char *const str, const size_t offset)
 	//save str
 	subject = strdup(str);
 
-	uint32_t options = 0;
-	if (mAnchored)
-	{
-		options |= PCRE2_ANCHORED;
-	}
-	rc = pcre2_match(re, reinterpret_cast<PCRE2_SPTR8>(subject), strlen(subject), offset, options, matchData.get(), nullptr);
+	rc = pcre2_match(re, reinterpret_cast<PCRE2_SPTR8>(subject), strlen(subject), offset, 0, matchData.get(), nullptr);
 
 	if (rc < 0)
 	{
@@ -168,13 +156,8 @@ int RegEx::MatchAll(const char *str)
 	size_t len = strlen(subject);
 
 	size_t offset = 0;
-	uint32_t options = 0;
-	if (mAnchored)
-	{
-		options |= PCRE2_ANCHORED;
-	}
 
-	while (offset < len && (rc = pcre2_match(re, reinterpret_cast<PCRE2_SPTR8>(subject), len, offset, options,
+	while (offset < len && (rc = pcre2_match(re, reinterpret_cast<PCRE2_SPTR8>(subject), len, offset, 0,
 		matchData.get(), nullptr)) >= 0)
 	{
 		PCRE2_SIZE* ovector = pcre2_get_ovector_pointer(matchData.get());

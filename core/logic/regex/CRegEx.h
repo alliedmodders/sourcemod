@@ -68,7 +68,6 @@ public:
 	std::vector<RegexMatch> mMatches;
 private:
 	pcre2_code *re;
-	bool mAnchored;
 	bool mFree;
 	char *subject;
 };
