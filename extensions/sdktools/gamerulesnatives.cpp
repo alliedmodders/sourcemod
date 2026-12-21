@@ -672,11 +672,11 @@ static cell_t GameRules_GetData(IPluginContext *pContext, const cell_t *params)
 	switch (params[2])
 	{
 	case 4:
-		return *(int *)((uint8_t *)pGameRules + offset);
+		return *(int32_t *)((uint8_t *)pGameRules + offset);
 	case 2:
-		return *(short *)((uint8_t *)pGameRules + offset);
+		return *(int16_t *)((uint8_t *)pGameRules + offset);
 	case 1:
-		return *((uint8_t *)pGameRules + offset);
+		return *(int8_t *)((uint8_t *)pGameRules + offset);
 	default:
 		return pContext->ThrowNativeError("Integer size %d is invalid", params[2]);
 	}
@@ -686,12 +686,12 @@ static cell_t GameRules_SetData(IPluginContext *pContext, const cell_t *params)
 {
 	void *pGameRules = GameRules();
 
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+	
 	CBaseEntity *pProxy = NULL;
 	if ((pProxy = GetGameRulesProxyEnt()) == NULL)
-		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity");
-	
-	if (!pGameRules)
-		return pContext->ThrowNativeError("Gamerules lookup failed");
+		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity.");
 	
 	int offset = params[1];
 	if (offset <= 0 || offset > 32768)
@@ -701,17 +701,17 @@ static cell_t GameRules_SetData(IPluginContext *pContext, const cell_t *params)
 	{
 	case 4:
 		{
-			*(int *)((uint8_t *)pGameRules + offset) = params[2];
+			*(int32_t *)((uint8_t *)pGameRules + offset) = params[2];
 			break;
 		}
 	case 2:
 		{
-			*(short *)((uint8_t *)pGameRules + offset) = params[2];
+			*(int16_t *)((uint8_t *)pGameRules + offset) = params[2];
 			break;
 		}
 	case 1:
 		{
-			*((uint8_t *)pGameRules + offset) = params[2];
+			*(int8_t *)(uint8_t *)pGameRules + offset) = params[2];
 			break;
 		}
 	default:
@@ -745,12 +745,12 @@ static cell_t GameRules_SetDataFloat(IPluginContext *pContext, const cell_t *par
 {
 	void *pGameRules = GameRules();
 
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+	
 	CBaseEntity *pProxy = NULL;
 	if ((pProxy = GetGameRulesProxyEnt()) == NULL)
 		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity.");
-	
-	if (!pGameRules)
-		return pContext->ThrowNativeError("Gamerules lookup failed.");
 	
 	int offset = params[1];
 	if (offset <= 0 || offset > 32768)
@@ -793,12 +793,12 @@ static cell_t GameRules_SetDataEnt(IPluginContext *pContext, const cell_t *param
 {
 	void *pGameRules = GameRules();
 
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+	
 	CBaseEntity *pProxy = NULL;
 	if ((pProxy = GetGameRulesProxyEnt()) == NULL)
 		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity.");
-	
-	if (!pGameRules)
-		return pContext->ThrowNativeError("Gamerules lookup failed.");
 	
 	int offset = params[1];
 	if (offset <= 0 || offset > 32768)
@@ -858,12 +858,12 @@ static cell_t GameRules_SetDataVector(IPluginContext *pContext, const cell_t *pa
 {
 	void *pGameRules = GameRules();
 
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+	
 	CBaseEntity *pProxy = NULL;
 	if ((pProxy = GetGameRulesProxyEnt()) == NULL)
 		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity.");
-	
-	if (!pGameRules)
-		return pContext->ThrowNativeError("Gamerules lookup failed.");
 	
 	int offset = params[1];
 	if (offset <= 0 || offset > 32768)
@@ -907,12 +907,12 @@ static cell_t GameRules_SetDataString(IPluginContext *pContext, const cell_t *pa
 {
 	void *pGameRules = GameRules();
 
+	if (!pGameRules)
+		return pContext->ThrowNativeError("Gamerules lookup failed.");
+	
 	CBaseEntity *pProxy = NULL;
 	if ((pProxy = GetGameRulesProxyEnt()) == NULL)
 		return pContext->ThrowNativeError("Couldn't find gamerules proxy entity.");
-	
-	if (!pGameRules)
-		return pContext->ThrowNativeError("Gamerules lookup failed.");
 
 	int offset = params[1];
 	if (offset <= 0 || offset > 32768)

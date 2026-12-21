@@ -205,7 +205,7 @@ stock RoundState GameRules_GetRoundState()
  * @param offset        Offset to use.
  * @param size          Number of bytes to read (valid values are 1, 2, or 4).
  * @return              Value at the given memory location.
- * @error               Offset out of reasonable bounds, or invalid size.
+ * @error               Offset out of reasonable bounds, or invalid size, or lack of mod support.
  */
 native int GameRules_GetData(int offset, int size=4);
 
@@ -217,7 +217,7 @@ native int GameRules_GetData(int offset, int size=4);
  * @param value         Value to set.
  * @param size          Number of bytes to write (valid values are 1, 2, or 4).
  * @param changeState   If true, change will be sent over the network.
- * @error               Offset out of reasonable bounds, or invalid size.
+ * @error               Offset out of reasonable bounds, or invalid size, or lack of mod support.
  */
 native void GameRules_SetData(int offset, any value, int size=4, bool changeState=false);
 
@@ -227,7 +227,7 @@ native void GameRules_SetData(int offset, any value, int size=4, bool changeStat
  *
  * @param offset        Offset to use.
  * @return              Value at the given memory location.
- * @error               Offset out of reasonable bounds.
+ * @error               Offset out of reasonable bounds, or lack of mod support.
  */
 native float GameRules_GetDataFloat(int offset);
 
@@ -238,7 +238,7 @@ native float GameRules_GetDataFloat(int offset);
  * @param offset        Offset to use.
  * @param value         Value to set.
  * @param changeState   If true, change will be sent over the network.
- * @error               Offset out of reasonable bounds.
+ * @error               Offset out of reasonable bounds, or lack of mod support.
  */
 native void GameRules_SetDataFloat(int offset, float value, bool changeState=false);
 
@@ -253,7 +253,7 @@ native void GameRules_SetDataFloat(int offset, float value, bool changeState=fal
  * @param offset        Offset to use.
  * @return              Entity index at the given location. If there is no entity,
  *                      or the stored entity is invalid, then -1 is returned.
- * @error               Offset out of reasonable bounds.
+ * @error               Offset out of reasonable bounds, or lack of mod support.
  */
 native int GameRules_GetDataEnt(int offset);
 
@@ -268,7 +268,7 @@ native int GameRules_GetDataEnt(int offset);
  * @param offset        Offset to use.
  * @param other         Entity index to set, or -1 to clear.
  * @param changeState   If true, change will be sent over the network.
- * @error               Offset out of reasonable bounds, or invalid entity.
+ * @error               Offset out of reasonable bounds, or invalid entity, or lack of mod support.
  */
 native void GameRules_SetDataEnt(int offset, int other, bool changeState=false);
 
@@ -280,7 +280,7 @@ native void GameRules_SetDataEnt(int offset, int other, bool changeState=false);
  *
  * @param offset        Offset to use.
  * @param vec           Vector buffer to store data in.
- * @error               Offset out of reasonable bounds.
+ * @error               Offset out of reasonable bounds, or lack of mod support.
  */
 native void GameRules_GetDataVector(int offset, float vec[3]);
 
@@ -293,7 +293,7 @@ native void GameRules_GetDataVector(int offset, float vec[3]);
  * @param offset        Offset to use.
  * @param vec           Vector to set.
  * @param changeState   If true, change will be sent over the network.
- * @error               Offset out of reasonable bounds.
+ * @error               Offset out of reasonable bounds, or lack of mod support.
  */
 native void GameRules_SetDataVector(int offset, const float vec[3], bool changeState=false);
 
@@ -305,7 +305,7 @@ native void GameRules_SetDataVector(int offset, const float vec[3], bool changeS
  * @param buffer        Destination string buffer.
  * @param maxlen        Maximum length of output string buffer.
  * @return              Number of non-null bytes written.
- * @error               Offset out of reasonable bounds.
+ * @error               Offset out of reasonable bounds, or lack of mod support.
  */
 native int GameRules_GetDataString(int offset, char[] buffer, int maxlen);
 
@@ -318,6 +318,6 @@ native int GameRules_GetDataString(int offset, char[] buffer, int maxlen);
  * @param maxlen        Maximum length of bytes to write.
  * @param changeState   If true, change will be sent over the network.
  * @return              Number of non-null bytes written.
- * @error               Offset out of reasonable bounds.
+ * @error               Offset out of reasonable bounds, or lack of mod support.
  */
 native int GameRules_SetDataString(int offset, const char[] buffer, int maxlen, bool changeState=false);
