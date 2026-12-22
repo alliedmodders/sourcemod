@@ -12,3 +12,7 @@
 [submodule "public/safetyhook"]
 	path = public/safetyhook
 	url = https://github.com/alliedmodders/safetyhook
+[submodule "third_party/curl"]
+	path = third_party/curl
+	url = https://github.com/alliedmodders/curl
+	shallow = true

@@ -702,6 +702,8 @@ if getattr(builder.options, 'scripting_only', False):
     'tools/buildbot/ToolsPackageScript',
   ]
 else:
+  SM.libcurl = builder.Build('third_party/AMBuilder.libcurl', { 'SM': SM })
+
   BuildScripts = [
     'loader/AMBuilder',
     'core/AMBuilder',
