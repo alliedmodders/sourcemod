@@ -25,8 +25,17 @@ sudo apt-get install -y \
   clang gcc-multilib g++-multilib \
   libc6-dev libc6-dev-i386 lib32stdc++6 lib32z1-dev \
   linux-libc-dev linux-libc-dev:i386 \
+  pkg-config libssl-dev libssl-dev:i386 \
   git python3 python3-pip
 ```
+
+SourceMod's curl extension statically links OpenSSL on Linux. Check the static OpenSSL dependencies reported by `pkg-config`:
+
+```sh
+pkg-config --libs --static libcrypto
+```
+
+Install the corresponding development packages for both architectures as needed. On OpenSSL 3 distributions, these commonly include libjitterentropy and libzstd (for example, on current Ubuntu: `libjitterentropy3-dev`, `libjitterentropy3-dev:i386`, `libzstd-dev`, and `libzstd-dev:i386`).
 
 If you only build 64-bit binaries (`--targets=x86_64`), the i386 packages and multilib toolchain are not needed. If both GCC and Clang are installed, select Clang explicitly:
 
@@ -40,9 +49,11 @@ export CXX=clang++
 Enable the `multilib` repository in `/etc/pacman.conf`, then install the build dependencies:
 
 ```sh
-sudo pacman -S --needed base-devel git clang python python-pip \
-  gcc-multilib lib32-glibc lib32-zlib
+sudo pacman -S --needed base-devel git clang python python-pip pkgconf \
+  gcc-multilib lib32-glibc lib32-zlib lib32-openssl
 ```
+
+Also install the packages providing the static libraries reported by `pkg-config --libs --static libcrypto` for each target architecture (for example, zstd and its 32-bit equivalent when using OpenSSL 3).
 
 ### Windows
 
@@ -160,4 +171,5 @@ The deployable package layout is written to `<build-dir>/package` (for example, 
 - If configuration cannot find Metamod:Source, ensure `mmsource-1.12` is next to `sourcemod` or pass `--mms-path`.
 - If configuration cannot find an HL2SDK, pass `--hl2sdk-root` pointing at the directory containing the `hl2sdk-*` folders.
 - If configuration cannot find MariaDB Connector/C, install the dependencies or pass `--no-mysql`.
+- If the curl extension fails to load with missing OpenSSL symbols, install the static development libraries reported by `pkg-config --libs --static libcrypto` for each target architecture.
 - If submodule files are missing, run `git submodule update --init --recursive`.

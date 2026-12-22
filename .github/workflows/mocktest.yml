@@ -20,6 +20,12 @@ jobs:
           submodules: recursive
           path: sourcemod
       
+      - name: Install Linux dependencies
+        run: |
+          dpkg --add-architecture i386
+          apt-get update
+          apt-get install -y --no-install-recommends libssl-dev libssl-dev:i386 pkg-config
+
       - uses: actions/checkout@v7
         name: Clone metamod-source
         with:
