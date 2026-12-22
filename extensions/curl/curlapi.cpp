@@ -1,5 +1,14 @@
 #include "curlapi.h"
 
+#if defined PLATFORM_LINUX
+#include <stdlib.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
+
+#include <filesystem>
+#include <system_error>
+
 Webternet g_webternet;
 
 WebForm::WebForm() : first(NULL), last(NULL), lastError(CURL_FORMADD_OK)
@@ -59,6 +68,19 @@ WebTransfer *WebTransfer::CreateWebSession()
 	}
 	curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 1);
 	curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1);
+	if (!g_webternet.cert_path().empty())
+	{
+		std::error_code ec;
+		const char *cert_path = g_webternet.cert_path().c_str();
+		CURLoption opt = std::filesystem::is_directory(cert_path, ec)
+			? CURLOPT_CAPATH
+			: CURLOPT_CAINFO;
+		curl_easy_setopt(curl, opt, cert_path);
+	}
+	else
+	{
+		curl_easy_setopt(curl, CURLOPT_SSL_OPTIONS, CURLSSLOPT_NATIVE_CA);
+	}
 
 	return easy;
 }
@@ -205,4 +227,53 @@ IWebTransfer *Webternet::CreateSession()
 IWebForm *Webternet::CreateForm()
 {
 	return new WebForm();
+}
+
+void Webternet::InitCertPath(const char *configured_path)
+{
+	cert_path_.clear();
+
+	if (configured_path && configured_path[0] != '\0')
+	{
+		cert_path_ = configured_path;
+		return;
+	}
+
+#if defined PLATFORM_LINUX
+	const char *env_file = getenv("SSL_CERT_FILE");
+	const char *env_dir = getenv("SSL_CERT_DIR");
+	if ((env_file && env_file[0] != '\0') || (env_dir && env_dir[0] != '\0'))
+		return;
+
+	static const char *const kCertFiles[] = {
+		"/etc/ssl/certs/ca-certificates.crt",                // Debian/Ubuntu/Gentoo/Arch/Alpine
+		"/etc/pki/tls/certs/ca-bundle.crt",                  // Fedora/RHEL 6+
+		"/etc/ssl/ca-bundle.pem",                            // OpenSUSE
+		"/etc/pki/tls/cacert.pem",                           // OpenELEC
+		"/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem", // CentOS/RHEL 7+
+		"/etc/ssl/cert.pem",                                 // Alpine/Arch/fallback
+	};
+	struct stat st;
+	for (const char *path : kCertFiles)
+	{
+		if (stat(path, &st) == 0 && S_ISREG(st.st_mode) && access(path, R_OK) == 0)
+		{
+			cert_path_ = path;
+			return;
+		}
+	}
+
+	static const char *const kCertDirs[] = {
+		"/etc/ssl/certs",                                    // Debian/Ubuntu/SLES/Arch
+		"/etc/pki/tls/certs",                                // Fedora/RHEL
+	};
+	for (const char *path : kCertDirs)
+	{
+		if (stat(path, &st) == 0 && S_ISDIR(st.st_mode) && access(path, R_OK | X_OK) == 0)
+		{
+			cert_path_ = path;
+			return;
+		}
+	}
+#endif
 }

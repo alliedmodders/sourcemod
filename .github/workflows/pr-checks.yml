@@ -38,6 +38,14 @@ jobs:
           submodules: recursive
           path: sourcemod
 
+      - name: Install Linux dependencies
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          dpkg --add-architecture i386
+          apt-get update
+          apt-get install -y --no-install-recommends libssl-dev libssl-dev:i386 pkg-config
+
       # Largely a workaround for issue where github.workspace doesn't match $GITHUB_WORKSPACE
       # in containerized jobs. See https://github.com/actions/runner/issues/2058
       - name: Resolve paths
