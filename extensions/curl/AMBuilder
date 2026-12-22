@@ -1,5 +1,6 @@
 # vim: set sts=2 ts=8 sw=2 tw=99 et ft=python : 
 import os
+import subprocess
 
 for cxx in builder.targets:
   binary = SM.ExtLibrary(builder, cxx, 'webternet.ext')
@@ -13,9 +14,30 @@ for cxx in builder.targets:
     binary.compiler.cxxflags += ['/GR-']
   binary.compiler.postlink += [SM.libcurl[binary.compiler.target.arch].binary]
   if binary.compiler.target.platform == 'linux':
-    binary.compiler.postlink += ['-lrt', '-lpthread']
+    static_libs = subprocess.check_output(
+      ['pkg-config', '--libs', '--static', 'libcrypto'],
+      universal_newlines=True).split()
+    static_libs = [lib for lib in static_libs if lib not in
+                   ('-lssl', '-lcrypto', '-lz', '-ldl', '-lpthread', '-pthread')]
+    binary.compiler.postlink += [
+      '-Wl,-Bstatic',
+      '-lssl',
+      '-lcrypto',
+    ] + static_libs + [
+      '-Wl,-Bdynamic',
+      '-lrt',
+      '-ldl',
+      '-lpthread',
+      '-lz',
+    ]
   elif binary.compiler.target.platform == 'windows':
-    binary.compiler.postlink += ['ws2_32.lib']
+    binary.compiler.postlink += [
+      'crypt32.lib',
+      'secur32.lib',
+      'bcrypt.lib',
+      'ws2_32.lib',
+      'shlwapi.lib',
+    ]
 
   binary.sources += [
     'extension.cpp',
