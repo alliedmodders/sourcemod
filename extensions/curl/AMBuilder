@@ -1,25 +1,19 @@
 # vim: set sts=2 ts=8 sw=2 tw=99 et ft=python : 
 import os
 
-# Work around libcurl's strchr use against newer glibc headers.
-for cxx in builder.targets:
-  if cxx.family == 'clang':
-    cxx.cflags += ['-Wno-incompatible-pointer-types-discards-qualifiers']
-
-libcurl = builder.Build('curl-src/lib/AMBuilder')
 for cxx in builder.targets:
   binary = SM.ExtLibrary(builder, cxx, 'webternet.ext')
   binary.compiler.includes += [
-    os.path.join(builder.sourcePath, 'extensions', 'curl', 'curl-src', 'include')
+    os.path.join(builder.sourcePath, 'third_party', 'curl', 'include')
   ]
   binary.compiler.defines += ['CURL_STATICLIB']
   if binary.compiler.family == 'gcc' or binary.compiler.family == 'clang':
     binary.compiler.cxxflags += ['-fno-rtti']
   elif binary.compiler.family == 'msvc':
     binary.compiler.cxxflags += ['/GR-']
-  binary.compiler.postlink += [libcurl[binary.compiler.target.arch].binary]
+  binary.compiler.postlink += [SM.libcurl[binary.compiler.target.arch].binary]
   if binary.compiler.target.platform == 'linux':
-    binary.compiler.postlink += ['-lrt']
+    binary.compiler.postlink += ['-lrt', '-lpthread']
   elif binary.compiler.target.platform == 'windows':
     binary.compiler.postlink += ['ws2_32.lib']
 
