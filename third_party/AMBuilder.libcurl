@@ -22,7 +22,7 @@ for cxx in builder.targets:
   ]
 
   if binary.compiler.target.platform == 'linux':
-    binary.compiler.defines += ['_GNU_SOURCE']
+    binary.compiler.defines += ['_GNU_SOURCE', 'CURL_USE_OPENSSL', 'OPENSSL_SUPPRESS_DEPRECATED']
 
   # Work around libcurl's strchr use against newer glibc headers.
   if binary.compiler.family == 'clang':
@@ -46,6 +46,7 @@ for cxx in builder.targets:
     'curl_multibyte.c',
     'curl_path.c',
     'curl_range.c',
+    'curl_sspi.c',
     'curl_threads.c',
     'doh.c',
     'dynbuf.c',
@@ -61,18 +62,26 @@ for cxx in builder.targets:
     'getinfo.c',
     'hash.c',
     'headers.c',
+    'hmac.c',
     'hostasyn.c',
     'hostip.c',
     'hostip4.c',
     'hostip6.c',
+    'hostsyn.c',
     'hsts.c',
     'http.c',
+    'http_aws_sigv4.c',
     'http_chunks.c',
+    'http_digest.c',
+    'http_negotiate.c',
     'http_proxy.c',
+    'idn_win32.c',
     'if2ip.c',
     'inet_ntop.c',
     'inet_pton.c',
     'llist.c',
+    'md4.c',
+    'md5.c',
     'mime.c',
     'mprintf.c',
     'multi.c',
@@ -85,6 +94,7 @@ for cxx in builder.targets:
     'select.c',
     'sendf.c',
     'setopt.c',
+    'sha256.c',
     'share.c',
     'slist.c',
     'speedcheck.c',
@@ -103,10 +113,20 @@ for cxx in builder.targets:
     'warnless.c',
 
     # LIB_VTLS_CFILES
+    'vtls/hostcheck.c',
+    'vtls/keylog.c',
+    'vtls/openssl.c',
+    'vtls/schannel.c',
+    'vtls/schannel_verify.c',
+    'vtls/sectransp.c',
     'vtls/vtls.c',
+    'vtls/x509asn1.c',
 
     # LIB_VAUTH_CFILES
     'vauth/vauth.c',
+    'vauth/digest.c',
+    'vauth/digest_sspi.c',
+    'vauth/spnego_sspi.c',
   ]
 
   if binary.compiler.target.platform == 'windows':

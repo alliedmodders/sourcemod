@@ -114,3 +114,9 @@
 
 /* to disable TFTP */
 #define CURL_DISABLE_TFTP 1
+
+/* to enable SSPI support */
+#define USE_WINDOWS_SSPI 1
+
+/* to enable Windows SSL */
+#define USE_SCHANNEL 1
