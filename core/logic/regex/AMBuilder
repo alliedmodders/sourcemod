@@ -6,10 +6,10 @@ module.compiler.cxxincludes += [
   builder.currentSourcePath,
 ]
 
-module.compiler.sourcedeps += [libpcre2['header']]
-module.compiler.includes += [os.path.dirname(os.path.join(builder.buildPath, libpcre2['header'].path))]
+module.compiler.sourcedeps += [SM.libpcre2['header']]
+module.compiler.includes += [os.path.dirname(os.path.join(builder.buildPath, SM.libpcre2['header'].path))]
 module.compiler.defines += ['PCRE2_STATIC', 'PCRE2_CODE_UNIT_WIDTH=8']
-binary.compiler.postlink += [libpcre2[binary.compiler.target.arch].binary]
+binary.compiler.postlink += [SM.libpcre2[binary.compiler.target.arch].binary]
 
 module.sources += [
   'extension.cpp',

@@ -31,7 +31,7 @@ for cxx in builder.targets:
   binary.compiler.includes += [
     os.path.join(builder.buildPath, 'libpcre2', 'headers'),
     os.path.join(builder.currentSourcePath, 'pcre2', 'src'),
-    os.path.join(builder.currentSourcePath, 'pcre2_config', binary.compiler.target.platform)
+    os.path.join(builder.currentSourcePath, 'headers', 'pcre2_config', binary.compiler.target.platform)
   ]
   binary.compiler.sourcedeps += [pcre2_generated['pcre2_header']]
 

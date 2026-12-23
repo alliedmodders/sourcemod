@@ -703,6 +703,7 @@ if getattr(builder.options, 'scripting_only', False):
   ]
 else:
   SM.libcurl = builder.Build('third_party/AMBuilder.libcurl', { 'SM': SM })
+  SM.libpcre2 = builder.Build('third_party/AMBuilder.pcre2', { 'SM': SM })
 
   BuildScripts = [
     'loader/AMBuilder',
