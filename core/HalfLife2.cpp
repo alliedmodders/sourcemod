@@ -1476,15 +1476,14 @@ SMFindMapResult CHalfLife2::FindMap(const char *pMapName, char *pFoundMap, size_
 	static IVEngineServer *engine23 = (IVEngineServer *)(g_SMAPI->GetEngineFactory()("VEngineServer023", nullptr));
 	if (engine23)
 	{
+		// The engine searches for the name in the buffer we hand it, so that buffer
+		// must hold the whole name even if the caller's output is smaller or absent.
 		static char szTemp[PLATFORM_MAX_PATH];
-		if (pFoundMap == NULL)
-		{
-			ke::SafeStrcpy(szTemp, SM_ARRAYSIZE(szTemp), pMapName);
-			pFoundMap = szTemp;
-			nMapNameMax = 0;
-		}
+		ke::SafeStrcpy(szTemp, SM_ARRAYSIZE(szTemp), pMapName);
 
-		return static_cast<SMFindMapResult>(engine->FindMap(pFoundMap, static_cast<int>(nMapNameMax)));
+		SMFindMapResult result = static_cast<SMFindMapResult>(engine->FindMap(szTemp, static_cast<int>(SM_ARRAYSIZE(szTemp))));
+		ke::SafeStrcpy(pFoundMap, nMapNameMax, szTemp);
+		return result;
 	}
 	else
 	{
