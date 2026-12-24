@@ -60,7 +60,7 @@ public:
 	int Match(const char *const str, const size_t offset);
 	int MatchAll(const char *str);
 	void ClearMatch();
-	bool GetSubstring(int s, char buffer[], int max, size_t match);
+	bool GetSubstring(int s, char *buffer, size_t max, size_t match);
 public:
 	PCRE2_SIZE mErrorOffset;
 	int mErrorCode;

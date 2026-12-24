@@ -206,7 +206,7 @@ void RegEx::ClearMatch()
 	mMatches.clear();
 }
 
-bool RegEx::GetSubstring(int s, char buffer[], int max, size_t match)
+bool RegEx::GetSubstring(int s, char *buffer, size_t max, size_t match)
 {
 	int i = 0;
 
@@ -216,12 +216,22 @@ bool RegEx::GetSubstring(int s, char buffer[], int max, size_t match)
 	if (s >= mMatches[match].mSubStringCount || s < 0)
 		return false;
 
-	char *substr_a = subject + mMatches[match].mVector[s].start;
-	size_t substr_l = mMatches[match].mVector[s].end - mMatches[match].mVector[s].start;
+	size_t start = mMatches[match].mVector[s].start;
+	if (start == PCRE2_UNSET)
+	{
+		if (max == 0)
+		{
+			return false;
+		}
+		buffer[0] = '\0';
+		return false;
+	}
+	char *substr_a = subject + start;
+	size_t substr_l = mMatches[match].mVector[s].end - start;
 
 	for (i = 0; i<substr_l; i++)
 	{
-		if (i >= max)
+		if (i >= max - 1)
 			break;
 		buffer[i] = substr_a[i];
 	}
