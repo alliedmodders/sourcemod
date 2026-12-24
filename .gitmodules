@@ -16,3 +16,7 @@
 	path = third_party/curl
 	url = https://github.com/alliedmodders/curl
 	shallow = true
+[submodule "third_party/pcre2"]
+	path = third_party/pcre2
+	url = https://github.com/PCRE2Project/pcre2
+	shallow = true

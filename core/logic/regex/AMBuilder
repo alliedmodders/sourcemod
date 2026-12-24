@@ -6,23 +6,10 @@ module.compiler.cxxincludes += [
   builder.currentSourcePath,
 ]
 
-arch = module.compiler.target.arch
-if module.compiler.target.platform == 'linux':
-  if arch == 'x86':
-    path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_linux', 'libpcre.a')
-  elif arch == 'x86_64':
-    path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_linux64', 'libpcre.a')
-elif module.compiler.target.platform == 'windows':
-  if arch == 'x86':
-    path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_win', 'pcre.lib')
-  elif arch == 'x86_64':
-    path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_win64', 'pcre.lib')
-elif module.compiler.target.platform == 'mac':
-  if arch == 'x86':
-    path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_darwin', 'libpcre.a')
-  elif arch == 'x86_64':
-    path = os.path.join(builder.sourcePath, 'core', 'logic', 'regex', 'lib_darwin64', 'libpcre.a')
-binary.compiler.linkflags += [path]
+module.compiler.sourcedeps += [SM.libpcre2['header']]
+module.compiler.includes += [os.path.dirname(os.path.join(builder.buildPath, SM.libpcre2['header'].path))]
+module.compiler.defines += ['PCRE2_STATIC', 'PCRE2_CODE_UNIT_WIDTH=8']
+binary.compiler.postlink += [SM.libpcre2[binary.compiler.target.arch].binary]
 
 module.sources += [
   'extension.cpp',
