@@ -334,7 +334,7 @@ bool ConCmdManager::AddAdminCommand(IPluginFunction *pFunction,
 	{
 		if (!m_CmdGrps.add(i, group))
 			return false;
-		i->value = new CommandGroup();
+		i->value = new CommandGroup(group);
 	}
 	RefPtr<CommandGroup> cmdgroup = i->value;
 
@@ -534,6 +534,20 @@ bool ConCmdManager::LookForCommandAdminFlags(const char *cmd, FlagBits *pFlags)
 
 	*pFlags = pInfo->eflags;
 	return true;
+}
+
+const char *ConCmdManager::LookForCommandGroup(const char *cmd)
+{
+	ConCmdInfo *pInfo;
+	if (!m_Cmds.retrieve(cmd, &pInfo))
+		return nullptr;
+
+	for (auto iter = pInfo->hooks.begin(); iter != pInfo->hooks.end(); iter++)
+	{
+		if (iter->admin)
+			return iter->admin->group->name.c_str();
+	}
+	return nullptr;
 }
 
 ConCmdInfo *ConCmdManager::AddOrFindCommand(const char *name, const char *description, int flags, IPlugin *pPlugin)
