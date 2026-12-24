@@ -219,12 +219,12 @@ bool RegEx::GetSubstring(int s, char *buffer, size_t max, size_t match)
 	PCRE2_SIZE start = mMatches[match].mVector[s].start;
 	if (start == PCRE2_UNSET)
 	{
-		if (max == 0)
+		if (max <= 0)
 		{
-			return false;
+			return true;
 		}
 		buffer[0] = '\0';
-		return false;
+		return true;
 	}
 	char *substr_a = subject + start;
 	size_t substr_l = mMatches[match].mVector[s].end - start;
