@@ -156,13 +156,13 @@ int RegEx::MatchAll(const char *str)
 	size_t len = strlen(subject);
 
 	size_t offset = 0;
+	uint32_t options = 0;
 
-	while (offset < len && (rc = pcre2_match(re, reinterpret_cast<PCRE2_SPTR8>(subject), len, offset, 0,
+	while ((rc = pcre2_match(re, reinterpret_cast<PCRE2_SPTR8>(subject), len, offset, options,
 		matchData.get(), nullptr)) >= 0)
 	{
 		PCRE2_SIZE* ovector = pcre2_get_ovector_pointer(matchData.get());
 		uint32_t ovectorCount = pcre2_get_ovector_count(matchData.get());
-		offset = ovector[1];
 
 		RegexMatch match;
 		match.mSubStringCount = rc;
@@ -172,6 +172,11 @@ int RegEx::MatchAll(const char *str)
 			match.mVector.emplace_back(RegexOffsetPair{ .start = ovector[2 * i], .end = ovector[2 * i + 1] });
 		}
 		mMatches.push_back(std::move(match));
+
+		if (!pcre2_next_match(matchData.get(), &offset, &options))
+		{
+			break;
+		}
 	}
 
 	if (rc < PCRE2_ERROR_NOMATCH || (rc == PCRE2_ERROR_NOMATCH && mMatches.empty()))
