@@ -38,8 +38,8 @@
 
 struct RegexOffsetPair
 {
-	size_t start;
-	size_t end;
+	PCRE2_SIZE start;
+	PCRE2_SIZE end;
 };
 
 struct RegexMatch

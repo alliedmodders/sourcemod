@@ -155,7 +155,7 @@ int RegEx::MatchAll(const char *str)
 	subject = strdup(str);
 	size_t len = strlen(subject);
 
-	size_t offset = 0;
+	PCRE2_SIZE offset = 0;
 	uint32_t options = 0;
 
 	while ((rc = pcre2_match(re, reinterpret_cast<PCRE2_SPTR8>(subject), len, offset, options,
@@ -216,7 +216,7 @@ bool RegEx::GetSubstring(int s, char *buffer, size_t max, size_t match)
 	if (s >= mMatches[match].mSubStringCount || s < 0)
 		return false;
 
-	size_t start = mMatches[match].mVector[s].start;
+	PCRE2_SIZE start = mMatches[match].mVector[s].start;
 	if (start == PCRE2_UNSET)
 	{
 		if (max == 0)
