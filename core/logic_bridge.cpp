@@ -430,6 +430,11 @@ static bool look_for_cmd_admin_flags(const char *cmd, FlagBits *pFlags)
 	return g_ConCmds.LookForCommandAdminFlags(cmd, pFlags);
 }
 
+static const char *look_for_cmd_group(const char *cmd)
+{
+	return g_ConCmds.LookForCommandGroup(cmd);
+}
+
 void do_global_plugin_loads()
 {
 	g_SourceMod.DoGlobalPluginLoads();
@@ -540,6 +545,7 @@ CoreProviderImpl::CoreProviderImpl()
 	this->GetImmunityMode = get_immunity_mode;
 	this->UpdateAdminCmdFlags = update_admin_cmd_flags;
 	this->LookForCommandAdminFlags = look_for_cmd_admin_flags;
+	this->LookForCommandGroup = look_for_cmd_group;
 	this->GetGlobalTarget = get_global_target;
 	this->gamesuffix = GAMEFIX;
 	this->serverGlobals = &::serverGlobals;

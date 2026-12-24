@@ -56,6 +56,11 @@ struct ConCmdInfo;
 
 struct CommandGroup : public ke::Refcounted<CommandGroup>
 {
+	explicit CommandGroup(const char *name)
+		: name(name)
+	{
+	}
+	std::string name;
 	std::list<CmdHook *> hooks;
 };
 
@@ -169,6 +174,7 @@ public:
 	void UpdateAdminCmdFlags(const char *cmd, OverrideType type, FlagBits bits, bool remove);
 	bool LookForSourceModCommand(const char *cmd);
 	bool LookForCommandAdminFlags(const char *cmd, FlagBits *pFlags);
+	const char *LookForCommandGroup(const char *cmd);
 private:
 	bool InternalDispatch(int client, const ICommandArgs *args);
 	ResultType RunAdminCommand(ConCmdInfo *pInfo, int client, int args);
