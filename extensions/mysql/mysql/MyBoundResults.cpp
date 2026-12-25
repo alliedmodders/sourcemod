@@ -69,6 +69,14 @@ enum_field_types GetTheirType(DBType type)
 	return MYSQL_TYPE_STRING;
 }
 
+/* MySQL reports TEXT columns as blobs too. Only binary data has the binary
+ * character set (63).
+ */
+static bool IsBinaryField(MYSQL_RES *res, unsigned int id)
+{
+	return mysql_fetch_field_direct(res, id)->charsetnr == 63;
+}
+
 MyBoundResults::MyBoundResults(MYSQL_STMT *stmt, MYSQL_RES *res, unsigned int num_fields)
 : m_stmt(stmt), m_pRes(res), m_ColCount(num_fields), m_Initialized(false), m_RowCount(0), m_CurRow(0)
 {
@@ -403,9 +411,9 @@ DBResult MyBoundResults::GetString(unsigned int id, const char **pString, size_t
 	if (m_bind[id].buffer_type != MYSQL_TYPE_STRING)
 	{
 		/* Ugh, we have to re-get this as a string.  Sigh, stupid user.
-		 * We're going to disallow conversions from blobs.
+		 * We're going to disallow conversions from binary blobs.
 		 */
-		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB)
+		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB && IsBinaryField(m_pRes, id))
 		{
 			return DBVal_TypeMismatch;
 		}
@@ -471,8 +479,8 @@ DBResult MyBoundResults::CopyString(unsigned int id, char *buffer, size_t maxlen
 
 	if (m_bind[id].buffer_type != MYSQL_TYPE_STRING)
 	{
-		/* We're going to disallow conversions from blobs. */
-		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB)
+		/* We're going to disallow conversions from binary blobs. */
+		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB && IsBinaryField(m_pRes, id))
 		{
 			return DBVal_TypeMismatch;
 		}
