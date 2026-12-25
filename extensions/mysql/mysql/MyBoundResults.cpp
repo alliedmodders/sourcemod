@@ -388,7 +388,7 @@ bool RefetchUserField(MYSQL_STMT *stmt,
 
 #define STR_NULL_CHECK_0(var) \
 	if (var) { \
-		*pString = NULL; \
+		*pString = ""; \
 		if (length) \
 			*length = 0; \
 		return DBVal_Null; \
