@@ -371,7 +371,7 @@ bool RefetchUserField(MYSQL_STMT *stmt,
 		return true;
 	}
 
-	if (type == MYSQL_TYPE_STRING && (size_t)length == userlen)
+	if (type == MYSQL_TYPE_STRING && (size_t)length >= userlen)
 	{
 		/* Enforce null termination in case MySQL forgot.
 		 * Note we subtract one from the length (which must be >= 1)
@@ -515,7 +515,7 @@ DBResult MyBoundResults::CopyString(unsigned int id, char *buffer, size_t maxlen
 		else if (pull_length == orig_length)
 		{
 			char *data = (char *)m_pull[id].blob;
-			data[pull_length] = '\0';
+			data[pull_length - 1] = '\0';
 		}
 	}
 
