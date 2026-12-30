@@ -543,7 +543,7 @@ DBResult MyBoundResults::GetFloat(unsigned int id, float *pFloat)
 
 	if (m_bind[id].buffer_type != MYSQL_TYPE_FLOAT)
 	{
-		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB)
+		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB && IsBinaryField(m_pRes, id))
 		{
 			return DBVal_TypeMismatch;
 		}
@@ -568,7 +568,7 @@ DBResult MyBoundResults::GetInt(unsigned int id, int *pInt)
 
 	if (m_bind[id].buffer_type != MYSQL_TYPE_LONG)
 	{
-		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB)
+		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB && IsBinaryField(m_pRes, id))
 		{
 			return DBVal_TypeMismatch;
 		}
