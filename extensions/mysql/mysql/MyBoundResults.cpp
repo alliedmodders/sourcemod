@@ -299,10 +299,13 @@ bool MyBoundResults::RefetchField(MYSQL_STMT *stmt,
 	/* Make sure there is a buffer to pull into */
 	ResizeBuffer(rbind, initSize);
 
-	/* Update the bind with the buffer size */
-	m_bind[id].buffer = rbind->blob;
-	m_bind[id].buffer_length = (unsigned long)rbind->length;
-	m_bUpdatedBinds = true;
+	/* Numeric columns must stay bound to their own storage */
+	if (m_bind[id].buffer_type == MYSQL_TYPE_STRING || m_bind[id].buffer_type == MYSQL_TYPE_BLOB)
+	{
+		m_bind[id].buffer = rbind->blob;
+		m_bind[id].buffer_length = (unsigned long)rbind->length;
+		m_bUpdatedBinds = true;
+	}
 
 	MYSQL_BIND bind;
 
