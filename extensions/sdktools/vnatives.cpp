@@ -600,7 +600,7 @@ static cell_t SetClientViewEntity(IPluginContext *pContext, const cell_t *params
 	}
 
 	edict_t *pEdict = PEntityOfEntIndex(gamehelpers->ReferenceToIndex(params[2]));
-	if (!pEdict || pEdict->IsFree())
+	if (!pEdict || pEdict->IsFree() || !pEdict->GetUnknown())
 	{
 		return pContext->ThrowNativeError("Entity %d is not valid", params[2]);
 	}

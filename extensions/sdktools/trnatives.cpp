@@ -406,7 +406,7 @@ static cell_t smn_TRClipRayToEntity(IPluginContext *pContext, const cell_t *para
 	}
 
 	edict_t *pEdict = PEntityOfEntIndex(gamehelpers->ReferenceToIndex(params[5]));
-	if (!pEdict || pEdict->IsFree())
+	if (!pEdict || pEdict->IsFree() || !pEdict->GetUnknown())
 	{
 		return pContext->ThrowNativeError("Entity %d is invalid", params[5]);
 	}
@@ -428,7 +428,7 @@ static cell_t smn_TRClipRayHullToEntity(IPluginContext *pContext, const cell_t *
 	pContext->LocalToPhysAddr(params[4], &maxs);
 
 	edict_t *pEdict = PEntityOfEntIndex(gamehelpers->ReferenceToIndex(params[6]));
-	if (!pEdict || pEdict->IsFree())
+	if (!pEdict || pEdict->IsFree() || !pEdict->GetUnknown())
 	{
 		return pContext->ThrowNativeError("Entity %d is invalid", params[6]);
 	}
@@ -450,7 +450,7 @@ static cell_t smn_TRClipRayHullToEntity(IPluginContext *pContext, const cell_t *
 static cell_t smn_TRClipCurrentRayToEntity(IPluginContext *pContext, const cell_t *params)
 {
 	edict_t *pEdict = PEntityOfEntIndex(gamehelpers->ReferenceToIndex(params[2]));
-	if (!pEdict || pEdict->IsFree())
+	if (!pEdict || pEdict->IsFree() || !pEdict->GetUnknown())
 	{
 		return pContext->ThrowNativeError("Entity %d is invalid", params[2]);
 	}
@@ -688,7 +688,7 @@ static cell_t smn_TRClipRayToEntityEx(IPluginContext *pContext, const cell_t *pa
 	}
 
 	edict_t *pEdict = PEntityOfEntIndex(gamehelpers->ReferenceToIndex(params[5]));
-	if (!pEdict || pEdict->IsFree())
+	if (!pEdict || pEdict->IsFree() || !pEdict->GetUnknown())
 	{
 		return pContext->ThrowNativeError("Entity %d is invalid", params[5]);
 	}
@@ -721,7 +721,7 @@ static cell_t smn_TRClipRayHullToEntityEx(IPluginContext *pContext, const cell_t
 	pContext->LocalToPhysAddr(params[4], &maxs);
 
 	edict_t *pEdict = PEntityOfEntIndex(gamehelpers->ReferenceToIndex(params[6]));
-	if (!pEdict || pEdict->IsFree())
+	if (!pEdict || pEdict->IsFree() || !pEdict->GetUnknown())
 	{
 		return pContext->ThrowNativeError("Entity %d is invalid", params[6]);
 	}
@@ -756,7 +756,7 @@ static cell_t smn_TRClipRayHullToEntityEx(IPluginContext *pContext, const cell_t
 static cell_t smn_TRClipCurrentRayToEntityEx(IPluginContext *pContext, const cell_t *params)
 {
 	edict_t *pEdict = PEntityOfEntIndex(gamehelpers->ReferenceToIndex(params[2]));
-	if (!pEdict || pEdict->IsFree())
+	if (!pEdict || pEdict->IsFree() || !pEdict->GetUnknown())
 	{
 		return pContext->ThrowNativeError("Entity %d is invalid", params[2]);
 	}
@@ -1232,7 +1232,7 @@ static cell_t smn_TRGetPointContentsEnt(IPluginContext *pContext, const cell_t *
 {
 	/* TODO: See if we can get the collidable with a prop and remove the reliance on edicts */
 	edict_t *pEdict = PEntityOfEntIndex(gamehelpers->ReferenceToIndex(params[1]));
-	if (!pEdict || pEdict->IsFree())
+	if (!pEdict || pEdict->IsFree() || !pEdict->GetUnknown())
 	{
 		return pContext->ThrowNativeError("Entity %d is invalid", params[1]);
 	}

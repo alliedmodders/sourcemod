@@ -556,7 +556,15 @@ static cell_t IndexToReference(IPluginContext *pContext, const cell_t *params)
 
 static cell_t ReferenceToIndex(IPluginContext *pContext, const cell_t *params)
 {
-	return g_HL2.ReferenceToIndex(params[1]);
+	cell_t ref = params[1];
+
+	/* Plain indexes pass through ReferenceToIndex unchecked, so validate them here. */
+	if (!(ref & (1<<31)) && !g_HL2.ReferenceToEntity(ref))
+	{
+		return INVALID_EHANDLE_INDEX;
+	}
+
+	return g_HL2.ReferenceToIndex(ref);
 }
 
 static cell_t ReferenceToBCompatRef(IPluginContext *pContext, const cell_t *params)
