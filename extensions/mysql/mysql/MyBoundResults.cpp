@@ -69,6 +69,14 @@ enum_field_types GetTheirType(DBType type)
 	return MYSQL_TYPE_STRING;
 }
 
+/* MySQL reports TEXT columns as blobs too. Only binary data has the binary
+ * character set (63).
+ */
+static bool IsBinaryField(MYSQL_RES *res, unsigned int id)
+{
+	return mysql_fetch_field_direct(res, id)->charsetnr == 63;
+}
+
 MyBoundResults::MyBoundResults(MYSQL_STMT *stmt, MYSQL_RES *res, unsigned int num_fields)
 : m_stmt(stmt), m_pRes(res), m_ColCount(num_fields), m_Initialized(false), m_RowCount(0), m_CurRow(0)
 {
@@ -291,10 +299,13 @@ bool MyBoundResults::RefetchField(MYSQL_STMT *stmt,
 	/* Make sure there is a buffer to pull into */
 	ResizeBuffer(rbind, initSize);
 
-	/* Update the bind with the buffer size */
-	m_bind[id].buffer = rbind->blob;
-	m_bind[id].buffer_length = (unsigned long)rbind->length;
-	m_bUpdatedBinds = true;
+	/* Numeric columns must stay bound to their own storage */
+	if (m_bind[id].buffer_type == MYSQL_TYPE_STRING || m_bind[id].buffer_type == MYSQL_TYPE_BLOB)
+	{
+		m_bind[id].buffer = rbind->blob;
+		m_bind[id].buffer_length = (unsigned long)rbind->length;
+		m_bUpdatedBinds = true;
+	}
 
 	MYSQL_BIND bind;
 
@@ -363,7 +374,7 @@ bool RefetchUserField(MYSQL_STMT *stmt,
 		return true;
 	}
 
-	if (type == MYSQL_TYPE_STRING && (size_t)length == userlen)
+	if (type == MYSQL_TYPE_STRING && (size_t)length >= userlen)
 	{
 		/* Enforce null termination in case MySQL forgot.
 		 * Note we subtract one from the length (which must be >= 1)
@@ -388,7 +399,7 @@ bool RefetchUserField(MYSQL_STMT *stmt,
 
 #define STR_NULL_CHECK_0(var) \
 	if (var) { \
-		*pString = NULL; \
+		*pString = ""; \
 		if (length) \
 			*length = 0; \
 		return DBVal_Null; \
@@ -403,9 +414,9 @@ DBResult MyBoundResults::GetString(unsigned int id, const char **pString, size_t
 	if (m_bind[id].buffer_type != MYSQL_TYPE_STRING)
 	{
 		/* Ugh, we have to re-get this as a string.  Sigh, stupid user.
-		 * We're going to disallow conversions from blobs.
+		 * We're going to disallow conversions from binary blobs.
 		 */
-		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB)
+		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB && IsBinaryField(m_pRes, id))
 		{
 			return DBVal_TypeMismatch;
 		}
@@ -471,8 +482,8 @@ DBResult MyBoundResults::CopyString(unsigned int id, char *buffer, size_t maxlen
 
 	if (m_bind[id].buffer_type != MYSQL_TYPE_STRING)
 	{
-		/* We're going to disallow conversions from blobs. */
-		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB)
+		/* We're going to disallow conversions from binary blobs. */
+		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB && IsBinaryField(m_pRes, id))
 		{
 			return DBVal_TypeMismatch;
 		}
@@ -507,7 +518,7 @@ DBResult MyBoundResults::CopyString(unsigned int id, char *buffer, size_t maxlen
 		else if (pull_length == orig_length)
 		{
 			char *data = (char *)m_pull[id].blob;
-			data[pull_length] = '\0';
+			data[pull_length - 1] = '\0';
 		}
 	}
 
@@ -535,7 +546,7 @@ DBResult MyBoundResults::GetFloat(unsigned int id, float *pFloat)
 
 	if (m_bind[id].buffer_type != MYSQL_TYPE_FLOAT)
 	{
-		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB)
+		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB && IsBinaryField(m_pRes, id))
 		{
 			return DBVal_TypeMismatch;
 		}
@@ -560,7 +571,7 @@ DBResult MyBoundResults::GetInt(unsigned int id, int *pInt)
 
 	if (m_bind[id].buffer_type != MYSQL_TYPE_LONG)
 	{
-		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB)
+		if (m_bind[id].buffer_type == MYSQL_TYPE_BLOB && IsBinaryField(m_pRes, id))
 		{
 			return DBVal_TypeMismatch;
 		}
