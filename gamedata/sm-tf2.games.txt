@@ -235,46 +235,55 @@
 			{
 				"library"	"server"
 				"linux64"	"@_ZN15CTFPlayerShared4BurnEP9CTFPlayerP13CTFWeaponBasef"
+				"windows64"	"@?Burn@CTFPlayerShared@@QEAAXPEAVCTFPlayer@@PEAVCTFWeaponBase@@M@Z"
 			}
 			"RemoveDisguise"
 			{
 				"library"	"server"
 				"linux64"	"@_ZN15CTFPlayerShared14RemoveDisguiseEv"
+				"windows64"	"@?RemoveDisguise@CTFPlayerShared@@QEAAXXZ"
 			}
 			"Disguise"
 			{
 				"library"	"server"
 				"linux64"	"@_ZN15CTFPlayerShared8DisguiseEiiP9CTFPlayerb"
+				"windows64"	"@?Disguise@CTFPlayerShared@@QEAAXHHPEAVCTFPlayer@@_N@Z"
 			}
 			"Regenerate"
 			{
 				"library"	"server"
 				"linux64"	"@_ZN9CTFPlayer10RegenerateEb"
+				"windows64"	"@?Regenerate@CTFPlayer@@QEAAX_N@Z"
 			}
 			"AddCondition"
 			{
 				"library"	"server"
 				"linux64"	"@_ZN15CTFPlayerShared7AddCondE7ETFCondfP11CBaseEntity"
+				"windows64"	"@?AddCond@CTFPlayerShared@@QEAAXW4ETFCond@@MPEAVCBaseEntity@@@Z"
 			}
 			"RemoveCondition"
 			{
 				"library"	"server"
 				"linux64"	"@_ZN15CTFPlayerShared10RemoveCondE7ETFCondb"
+				"windows64"	"@?RemoveCond@CTFPlayerShared@@QEAAXW4ETFCond@@_N@Z"
 			}
 			"SetInWaitingForPlayers"
 			{
 				"library"	"server"
 				"linux64"	"@_ZN24CTeamplayRoundBasedRules22SetInWaitingForPlayersEb"
+				"windows64"	"@?SetInWaitingForPlayers@CTeamplayRoundBasedRules@@IEAAX_N@Z"
 			}
 			"StunPlayer"
 			{
 				"library"	"server"
 				"linux64"	"@_ZN15CTFPlayerShared10StunPlayerEffiP9CTFPlayer"
+				"windows64"	"@?StunPlayer@CTFPlayerShared@@QEAAXMMHPEAVCTFPlayer@@@Z"
 			}
 			"MakeBleed"
 			{
 				"library"	"server"
 				"linux64"	"@_ZN15CTFPlayerShared9MakeBleedEP9CTFPlayerP13CTFWeaponBasefibi"
+				"windows64"	"@?MakeBleed@CTFPlayerShared@@QEAAXPEAVCTFPlayer@@PEAVCTFWeaponBase@@MH_NH@Z"
 			}
 			// No IsPlayerInDuel: the compiler changed its argument to an edict_t*, so calling it crashes.
 			// No SetPowerplayEnabled: the function does not exist.
@@ -282,6 +291,7 @@
 			{
 				"library"	"server"
 				"linux64"	"@_ZN17CObjectTeleporter21PlayerCanBeTeleportedEP9CTFPlayer"
+				"windows64"	"@?PlayerCanBeTeleported@CObjectTeleporter@@QEAA_NPEAVCTFPlayer@@@Z"
 			}
 		}
 		"Offsets"
@@ -289,22 +299,27 @@
 			"ForceRespawn"
 			{
 				"linux64"	"384"
+				"windows64"	"383"
 			}
 			"RemoveWearable"
 			{
 				"linux64"	"493"
+				"windows64"	"492"
 			}
 			"CalcIsAttackCriticalHelper"
 			{
 				"linux64"	"455"
+				"windows64"	"448"
 			}
 			"CalcIsAttackCriticalHelperNoCrits"
 			{
 				"linux64"	"456"
+				"windows64"	"449"
 			}
 			"IsHolidayActive"
 			{
 				"linux64"	"145"
+				"windows64"	"144"
 			}
 		}
 		"Keys"
