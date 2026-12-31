@@ -111,6 +111,7 @@ bool PlayerConditionsMgr::SetupProp(const char *varname)
 	if (!gamehelpers->FindSendPropInfo("CTFPlayer", varname, &m_CondVarProps[var]))
 	{
 		g_pSM->LogError(myself, "Failed to find %s prop offset", varname);
+		m_CondVarProps[var].prop = nullptr;
 		return false;
 	}
 
@@ -134,12 +135,13 @@ bool PlayerConditionsMgr::Init()
 {
 	memset(m_BackupProxyFns, 0, sizeof(m_BackupProxyFns));
 
-	bool bFoundProps = SetupProp<m_nPlayerCond>("m_nPlayerCond")
-		&& SetupProp<_condition_bits>("_condition_bits")
-		&& SetupProp<m_nPlayerCondEx>("m_nPlayerCondEx")
-		&& SetupProp<m_nPlayerCondEx2>("m_nPlayerCondEx2")
-		&& SetupProp<m_nPlayerCondEx3>("m_nPlayerCondEx3")
-		&& SetupProp<m_nPlayerCondEx4>("m_nPlayerCondEx4");
+	bool bFoundProps = false;
+	bFoundProps |= SetupProp<m_nPlayerCond>("m_nPlayerCond");
+	bFoundProps |= SetupProp<_condition_bits>("_condition_bits");
+	bFoundProps |= SetupProp<m_nPlayerCondEx>("m_nPlayerCondEx");
+	bFoundProps |= SetupProp<m_nPlayerCondEx2>("m_nPlayerCondEx2");
+	bFoundProps |= SetupProp<m_nPlayerCondEx3>("m_nPlayerCondEx3");
+	bFoundProps |= SetupProp<m_nPlayerCondEx4>("m_nPlayerCondEx4");
 
 	if (!bFoundProps)
 		return false;
@@ -156,7 +158,10 @@ bool PlayerConditionsMgr::Init()
 		CBaseEntity *pEntity = gamehelpers->ReferenceToEntity(i);
 		for (size_t j = 0; j < CondVar_Count; ++j)
 		{
-			m_OldConds[i][j] = *(int *)((intp) pEntity + GetPropOffs((CondVar)j));
+			if (GetProp((CondVar)j) != nullptr)
+			{
+				m_OldConds[i][j] = *(int *)((intp) pEntity + GetPropOffs((CondVar)j));
+			}
 		}
 	}
 
@@ -167,7 +172,10 @@ void PlayerConditionsMgr::Shutdown()
 {
 	for (size_t i = 0; i < CondVar_Count; ++i)
 	{
-		GetProp((CondVar)i)->SetProxyFn(m_BackupProxyFns[i]);
+		if (GetProp((CondVar)i) != nullptr)
+		{
+			GetProp((CondVar)i)->SetProxyFn(m_BackupProxyFns[i]);
+		}
 	}
 
 	playerhelpers->RemoveClientListener(this);
