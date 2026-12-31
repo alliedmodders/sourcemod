@@ -127,6 +127,7 @@ public:
 	int				(*GetImmunityMode)();
 	void			(*UpdateAdminCmdFlags)(const char *cmd, OverrideType type, FlagBits bits, bool remove);
 	bool			(*LookForCommandAdminFlags)(const char *cmd, FlagBits *pFlags);
+	const char *	(*LookForCommandGroup)(const char *cmd);
 	int             (*GetGlobalTarget)();
 };
 

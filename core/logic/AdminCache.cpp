@@ -2039,11 +2039,17 @@ bool AdminCache::CheckAdminCommandAccess(AdminId adm, const char *cmd, FlagBits 
 		GroupId gid;
 		OverrideRule rule;
 		bool override = false;
+		const char *cmdgroup = bridge->LookForCommandGroup(cmd);
 		for (unsigned int i = 0; i<groups; i++)
 		{
 			gid = GetAdminGroup(adm, i, NULL);
 			/* First get group-level override */
 			override = GetGroupCommandOverride(gid, cmd, Override_CommandGroup, &rule);
+			/* Then the override for the group the command belongs to */
+			if (cmdgroup && GetGroupCommandOverride(gid, cmdgroup, Override_CommandGroup, &rule))
+			{
+				override = true;
+			}
 			/* Now get the specific command override */
 			if (GetGroupCommandOverride(gid, cmd, Override_Command, &rule))
 			{
