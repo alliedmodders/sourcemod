@@ -44,5 +44,6 @@ extern SourceMod::IForwardManager *forwardsys;
 extern SourceMod::IAdminSystem *adminsys;
 extern SourceMod::ILogger *logger;
 extern SourceMod::IRootConsole *rootmenu;
+extern SourceMod::ISymbolsWarden *g_SymWarden;
 
 #endif /* _INCLUDE_SOURCEMOD_LOGIC_BRIDGE_H_ */
