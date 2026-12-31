@@ -355,8 +355,14 @@
 		}
 	}
 
-	"tf"
+	/* TF2 and mods on its SDK */
+	"#default"
 	{
+		"#supported"
+		{
+			"engine"	"tf2"
+		}
+
 		"Keys"
 		{
 			"GameExtension"			"game.tf2"
