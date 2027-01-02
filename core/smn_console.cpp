@@ -166,7 +166,6 @@ public:
 		ConCommandBase *pCmd;
 		if (m_CmdFlags.retrieve(name, &pCmd))
 		{
-			TrackConCommandBase(pCmd, this);
 			*flags = GetConCommandBaseFlags(pCmd);
 			return true;
 		}
@@ -188,7 +187,6 @@ public:
 		if (m_CmdFlags.retrieve(name, &pCmd))
 		{
 			SetConCommandBaseFlags(pCmd, flags);
-			TrackConCommandBase(pCmd, this);
 			return true;
 		}
 		else if ((pCmd=FindCommandBase(name)))
