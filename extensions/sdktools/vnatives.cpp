@@ -1280,12 +1280,12 @@ static cell_t DispatchKeyValueVector(IPluginContext *pContext, const cell_t *par
 	cell_t *vec;
 	pContext->LocalToPhysAddr(params[3], &vec);
 
-	const Vector *v = new Vector(
+	const Vector v(
 		sp_ctof(vec[0]),
 		sp_ctof(vec[1]),
 		sp_ctof(vec[2]));
 
-	return (servertools->SetKeyValue(pEntity, key, *v) ? 1 : 0);
+	return (servertools->SetKeyValue(pEntity, key, v) ? 1 : 0);
 }
 #else
 static cell_t DispatchKeyValueVector(IPluginContext *pContext, const cell_t *params)
